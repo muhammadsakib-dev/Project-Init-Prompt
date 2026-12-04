@@ -1,0 +1,116 @@
+"use client";
+
+import { AlertCircle, Check, Copy } from "lucide-react";
+import { getCopyUiMeta, useCopyAction } from "@/lib/clipboard";
+import type { DailyCommandsData } from "@/types";
+
+function InlineCopyButton({ text }: { text: string }) {
+  const { copyState, triggerCopy } = useCopyAction(text);
+  const { buttonText, announcement } = getCopyUiMeta(copyState);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={triggerCopy}
+        aria-label={`Copy ${text}`}
+        className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
+          copyState === "copied"
+            ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
+            : copyState === "failed"
+              ? "border-dashed border-ph-border-strong bg-ph-subtle text-ph-text"
+              : "border-ph-border bg-ph-surface text-ph-text hover:border-ph-border-strong active:scale-[0.98]"
+        }`}
+      >
+        {copyState === "copied" ? (
+          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : copyState === "failed" ? (
+          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : (
+          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+        <span>{buttonText}</span>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {announcement ? `${text}: ${announcement}` : ""}
+      </span>
+    </>
+  );
+}
+
+function CommandWithCopy({ command }: { command: string }) {
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-2">
+      <div className="min-w-0 flex-1 overflow-x-auto rounded-md border border-ph-code-border bg-ph-code-bg px-2.5 py-1.5">
+        <code className="whitespace-pre font-mono text-xs text-ph-code-text">
+          {command}
+        </code>
+      </div>
+      <InlineCopyButton text={command} />
+    </div>
+  );
+}
+
+interface DailyCommandsTableProps {
+  commands: DailyCommandsData;
+}
+
+export function DailyCommandsTable({ commands }: DailyCommandsTableProps) {
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ph-muted">{commands.note}</p>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-ph-border bg-ph-surface md:block">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-ph-border bg-ph-subtle text-xs font-semibold text-ph-muted">
+              <th className="px-4 py-3">Task</th>
+              <th className="px-4 py-3">Frontend (Next.js)</th>
+              <th className="px-4 py-3">Backend (Express + TS)</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-ph-border">
+            {commands.rows.map((row) => (
+              <tr key={row.id}>
+                <td className="px-4 py-3 font-medium text-ph-text">
+                  {row.task}
+                </td>
+                <td className="px-4 py-3">
+                  <CommandWithCopy command={row.frontendCommand} />
+                </td>
+                <td className="px-4 py-3">
+                  <CommandWithCopy command={row.backendCommand} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul className="space-y-3 md:hidden">
+        {commands.rows.map((row) => (
+          <li
+            key={row.id}
+            className="min-w-0 space-y-3 overflow-hidden rounded-xl border border-ph-border bg-ph-surface p-4"
+          >
+            <p className="text-sm font-semibold text-ph-text">{row.task}</p>
+            <div className="space-y-2">
+              <div>
+                <p className="mb-1 text-xs font-medium text-ph-muted">
+                  Frontend (Next.js)
+                </p>
+                <CommandWithCopy command={row.frontendCommand} />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium text-ph-muted">
+                  Backend (Express + TS)
+                </p>
+                <CommandWithCopy command={row.backendCommand} />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

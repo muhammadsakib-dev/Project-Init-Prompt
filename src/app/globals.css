@@ -1,26 +1,183 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@plugin "daisyui" {
+  themes: false;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@plugin "daisyui/theme" {
+  name: "prompt-light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #fafafa;
+  --color-base-300: #e4e4e7;
+  --color-base-content: #09090b;
+  --color-primary: #09090b;
+  --color-primary-content: #ffffff;
+  --color-secondary: #52525b;
+  --color-secondary-content: #ffffff;
+  --color-accent: #18181b;
+  --color-accent-content: #ffffff;
+  --color-neutral: #09090b;
+  --color-neutral-content: #f4f4f5;
+  --color-info: #18181b;
+  --color-info-content: #ffffff;
+  --color-success: #09090b;
+  --color-success-content: #ffffff;
+  --color-warning: #3f3f46;
+  --color-warning-content: #ffffff;
+  --color-error: #09090b;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "prompt-dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #111113;
+  --color-base-200: #09090b;
+  --color-base-300: #27272a;
+  --color-base-content: #fafafa;
+  --color-primary: #fafafa;
+  --color-primary-content: #09090b;
+  --color-secondary: #a1a1aa;
+  --color-secondary-content: #09090b;
+  --color-accent: #e4e4e7;
+  --color-accent-content: #09090b;
+  --color-neutral: #18181b;
+  --color-neutral-content: #fafafa;
+  --color-info: #fafafa;
+  --color-info-content: #09090b;
+  --color-success: #fafafa;
+  --color-success-content: #09090b;
+  --color-warning: #d4d4d8;
+  --color-warning-content: #09090b;
+  --color-error: #fafafa;
+  --color-error-content: #09090b;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+:root {
+  --ph-bg: #fafafa;
+  --ph-surface: #ffffff;
+  --ph-subtle: #f4f4f5;
+  --ph-border: #e4e4e7;
+  --ph-border-strong: #18181b;
+  --ph-text: #09090b;
+  --ph-muted: #52525b;
+  --ph-primary: #09090b;
+  --ph-on-primary: #ffffff;
+  --ph-code-bg: #09090b;
+  --ph-code-surface: #18181b;
+  --ph-code-border: #27272a;
+  --ph-code-text: #f4f4f5;
+  --ph-code-muted: #a1a1aa;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme]) {
+    --ph-bg: #09090b;
+    --ph-surface: #111113;
+    --ph-subtle: #18181b;
+    --ph-border: #27272a;
+    --ph-border-strong: #fafafa;
+    --ph-text: #fafafa;
+    --ph-muted: #a1a1aa;
+    --ph-primary: #fafafa;
+    --ph-on-primary: #09090b;
   }
 }
 
+[data-theme="prompt-light"] {
+  --ph-bg: #fafafa;
+  --ph-surface: #ffffff;
+  --ph-subtle: #f4f4f5;
+  --ph-border: #e4e4e7;
+  --ph-border-strong: #18181b;
+  --ph-text: #09090b;
+  --ph-muted: #52525b;
+  --ph-primary: #09090b;
+  --ph-on-primary: #ffffff;
+}
+
+[data-theme="prompt-dark"] {
+  --ph-bg: #09090b;
+  --ph-surface: #111113;
+  --ph-subtle: #18181b;
+  --ph-border: #27272a;
+  --ph-border-strong: #fafafa;
+  --ph-text: #fafafa;
+  --ph-muted: #a1a1aa;
+  --ph-primary: #fafafa;
+  --ph-on-primary: #09090b;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-ph-bg: var(--ph-bg);
+  --color-ph-surface: var(--ph-surface);
+  --color-ph-subtle: var(--ph-subtle);
+  --color-ph-border: var(--ph-border);
+  --color-ph-border-strong: var(--ph-border-strong);
+  --color-ph-text: var(--ph-text);
+  --color-ph-muted: var(--ph-muted);
+  --color-ph-primary: var(--ph-primary);
+  --color-ph-on-primary: var(--ph-on-primary);
+  --color-ph-code-bg: var(--ph-code-bg);
+  --color-ph-code-surface: var(--ph-code-surface);
+  --color-ph-code-border: var(--ph-code-border);
+  --color-ph-code-text: var(--ph-code-text);
+  --color-ph-code-muted: var(--ph-code-muted);
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ph-bg);
+  color: var(--ph-text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ph-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  :root *,
+  :root *::before,
+  :root *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
 }
