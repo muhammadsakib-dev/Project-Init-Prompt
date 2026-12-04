@@ -34,8 +34,8 @@ export function PackageToggleGrid<T extends string>({
             onClick={() => onToggle(item.id, Boolean(item.extra))}
             className={`flex min-h-[44px] items-start gap-2.5 rounded-lg border p-3 text-left transition-colors duration-150 ${
               active
-                ? "border-ph-border-strong bg-ph-subtle"
-                : "border-ph-border bg-ph-bg hover:border-ph-border-strong"
+                ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/20"
+                : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
             }`}
           >
             <span
@@ -43,7 +43,7 @@ export function PackageToggleGrid<T extends string>({
               className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 ${
                 active
                   ? "border-ph-primary bg-ph-primary text-ph-on-primary"
-                  : "border-ph-border bg-ph-surface"
+                  : "border-ph-border-strong/50 bg-ph-surface"
               }`}
             >
               {active && <Check className="h-3 w-3" />}
@@ -54,7 +54,7 @@ export function PackageToggleGrid<T extends string>({
                   {item.label}
                 </span>
                 {showBackendHint && item.extra && !active && (
-                  <span className="rounded border border-ph-border bg-ph-surface px-1.5 py-0.5 font-mono text-[10px] text-ph-muted">
+                  <span className="rounded-md border border-ph-warning-border/50 bg-ph-warning-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-ph-warning-text">
                     + Express
                   </span>
                 )}

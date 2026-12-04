@@ -81,7 +81,7 @@ export function CoreUiControls({
             >
               Project folder name
             </label>
-            <span className="font-mono text-xs text-ph-muted">
+            <span className="font-mono text-xs text-ph-accent-text">
               {resolvedPath}
             </span>
           </div>
@@ -91,7 +91,7 @@ export function CoreUiControls({
             value={selections.projectName}
             onChange={(event) => onProjectNameChange(event.target.value)}
             placeholder="my-fullstack-app"
-            className="h-11 w-full rounded-lg border border-ph-border bg-ph-bg px-3 font-mono text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-border-strong"
+            className="h-11 w-full rounded-lg border border-ph-border bg-ph-bg px-3 font-mono text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-primary"
           />
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] text-ph-muted">Quick fill:</span>
@@ -102,7 +102,7 @@ export function CoreUiControls({
                 onClick={() => onProjectNameChange(slug)}
                 className={`rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors duration-150 ${
                   normalizedSlug === slug
-                    ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
+                    ? "border-ph-primary bg-ph-primary text-ph-on-primary"
                     : "border-ph-border bg-ph-bg text-ph-muted hover:border-ph-border-strong hover:text-ph-text"
                 }`}
               >
@@ -140,24 +140,19 @@ export function CoreUiControls({
                   onClick={() => onUiChange(option.value)}
                   className={`min-h-[44px] rounded-lg border px-3 py-2 text-left transition-colors duration-150 ${
                     selected
-                      ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
+                      ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/20"
+                      : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
                   }`}
                 >
-                  <span className="flex items-center justify-between gap-1.5 text-sm font-semibold">
+                  <span className="flex items-center justify-between gap-1.5 text-sm font-semibold text-ph-text">
                     <span>{option.label}</span>
                     {selected && (
-                      <Check
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ph-primary text-ph-on-primary">
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      </span>
                     )}
                   </span>
-                  <span
-                    className={`block truncate font-mono text-[11px] ${
-                      selected ? "text-ph-on-primary/80" : "text-ph-muted"
-                    }`}
-                  >
+                  <span className="block truncate font-mono text-[11px] text-ph-muted">
                     {option.command}
                   </span>
                 </button>
@@ -168,7 +163,7 @@ export function CoreUiControls({
 
         <div className="space-y-2">
           <p className="text-sm font-medium text-ph-text">
-            Icons, Animation & Charts
+            Icons, Animation &amp; Charts
           </p>
           <PackageToggleGrid
             items={uiExtras}
@@ -179,7 +174,7 @@ export function CoreUiControls({
 
         <div className="space-y-2">
           <p className="text-sm font-medium text-ph-text">
-            Forms, Validation & State
+            Forms, Validation &amp; State
           </p>
           <PackageToggleGrid
             items={stateForms}

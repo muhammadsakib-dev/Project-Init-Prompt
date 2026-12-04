@@ -1,16 +1,20 @@
-# Prompt Hub — Design Specification (Monochrome Workbench)
+# Prompt Hub — Design Specification (Studio Workbench)
 
 Use only the installed stack (Next.js App Router, TypeScript strict, Tailwind CSS v4, daisyUI v5, `lucide-react`, Biome, `pnpm`). Do not add features or dependencies.
 
 ## 1. Design direction
-A calm, high-craft, pure black-and-white developer workbench. The user arrives to pick an instant template or customize their exact stack, inspect live commands/prompts, copy them, and start building immediately. No marketing hero, stock images, glassmorphism, or decorative animation.
+A crisp, studio-grade developer workbench built for immediate project initialization. The user arrives to pick an instant template or customize their exact stack, inspect live commands/prompts, copy or download files directly, track setup progress step-by-step, and start building immediately.
 
-## 2. Theme (pure monochrome custom daisyUI themes, light and dark)
-Zero chromatic accent colors (no blue, indigo, green, amber, or red) anywhere in the UI:
-- **Light (`prompt-light`)**: background `#FAFAFA`, surface `#FFFFFF`, elevated `#F4F4F5`, border `#E4E4E7`, strong border `#18181B`, text `#09090B`, muted `#52525B`, primary `#09090B`, on-primary `#FFFFFF`.
-- **Dark (`prompt-dark`)**: background `#09090B`, surface `#111113`, elevated `#18181B`, border `#27272A`, strong border `#FAFAFA`, text `#FAFAFA`, muted `#A1A1AA`, primary `#FAFAFA`, on-primary `#09090B`.
-- **Code blocks (both themes)**: background `#09090B`, header `#18181B`, border `#27272A`, text `#F4F4F5`, muted `#A1A1AA`.
-- Semantic feedback (`Copied ✓`, `Copy failed`, errors, active selections) uses monochrome inversion, `1px`/`2px` borders, typography weight, and icons.
+## 2. Theme (Slate + Indigo + Emerald/Amber custom daisyUI themes, light and dark)
+High-contrast neutral slate surfaces paired with restrained semantic color accents:
+- **Light (`prompt-light`)**: canvas `#F8FAFC`, surface `#FFFFFF`, elevated `#F1F5F9`, border `#E2E8F0`, strong border `#94A3B8`, text `#0F172A`, muted `#475569`, primary `#4F46E5` (Indigo 600), accent soft `#EEF2FF`.
+- **Dark (`prompt-dark`)**: canvas `#090D16`, surface `#111827`, elevated `#1A2334`, border `#1E293B`, strong border `#475569`, text `#F8FAFC`, muted `#94A3B8`, primary `#4F46E5` (Indigo 600, hover `#6366F1`), accent soft `#1E1B4B`.
+- **Semantic Accents (both themes)**:
+  - **Indigo (`primary` / `accent`)**: active cards, primary tabs, mode switcher, progress bar in-progress state, section badges.
+  - **Emerald (`success`)**: `Copied ✓`, completed checklist steps, `100% Ready to Build ✓`, bash language badge.
+  - **Amber (`warning`)**: `+ Express` auto-backend tags, auto-backend notices, `Up Next` step highlight, `.env` badges.
+  - **Rose (`danger`)**: `Copy failed`, error recovery states.
+- **Code blocks (both themes)**: deep slate terminal frame (`#0B1120` bg, `#131C31` header, `#23304A` border, `#E2E8F0` text, `#94A3B8` muted).
 - Follow the system theme by default, remember a manual choice, and avoid a flash of the wrong theme.
 
 ## 3. Typography (`next/font`)
@@ -19,20 +23,19 @@ Zero chromatic accent colors (no blue, indigo, green, amber, or red) anywhere in
 - Body `16px`, line-height `1.7`. H1 `30px` (`24px` mobile), H2 `20px`, H3 `18px`. Prose width max `70ch`.
 
 ## 4. Spacing and shape
-4px spacing scale. Card padding `20px`, section gap `24px`/`32px`. Radius: cards `12px`, buttons and inputs `8px`. Crisp `1px` borders; shadows only on floating overlays if any.
+4px spacing scale. Card padding `20px`, section gap `24px`/`32px`. Radius: cards `12px`, buttons and inputs `8px`. Crisp `1px` borders with subtle surface shadows and zero layout-shifting transforms on buttons.
 
 ## 5. Layout (Split-Pane Developer Workbench)
-- **Header (sticky, `64px`)**: logo mark + `"Prompt Hub"`, quick section anchor links on desktop, light/dark theme toggle.
+- **Header (sticky, `64px`)**: gradient logo mark + `"Prompt Hub"`, `"copy & paste to start project"` pill badge, light/dark theme toggle.
 - **Instant Templates Bar**: 5 numbered 1-click project templates (`01`–`05` matching the 5 source setups) + reset button right below the page heading.
-- **Desktop (`1024px` and up)**: two-pane grid (`12` columns: configuration controls on the left, sticky live output panel on the right) inside `max-w-[1360px]`.
+- **Desktop (`1024px` and up)**: two-pane grid (`12` columns: configuration controls on the left, natural-scrolling live output panel on the right) inside `max-w-[1360px]`.
 - **Mobile (`< 1024px`, down to `360px`)**: clean single-column flow with `16px` horizontal padding and zero page-level horizontal scroll.
 
-## 6. Code block & Output tabs
-- Right-hand live output panel provides quick tabs (`Setup Commands`, `Init Prompt`, `AGENTS.md Prompt`, `Daily & .env`) updating in real time as options change.
-- Header bar: content label, language badge, and always-visible copy button (`>= 44px` touch target).
-- Copy states: `"Copy"`, `"Copied ✓"` (2 seconds), and `"Copy failed"`, announced via `aria-live="polite"`.
-- Long prompts collapse to about `360px` with `"Show full prompt"`; Copy always copies full text.
-- Daily commands table renders cleanly with individual copy buttons for Frontend (`Next.js`) and Backend (`Express + TS`).
+## 6. Live Output Panel & Checklist Utility
+- Right-hand live output panel scrolls naturally with the page and provides 3 top tabs (`1. Project Setup`, `2. AGENTS.md`, `3. Daily Commands`) updating in real time.
+- Inside `1. Project Setup`, an interactive fixed toggle switches between `Setup Commands` (with Bash / PowerShell shell format switcher, step-by-step progress bar, `Copy & Mark Done`, and 1-click file downloads) and `Init Prompt`.
+- Code blocks include language badge, line count, 1-click Copy, optional file Download, and collapsible preview for long prompts.
+- Daily commands table renders with live command search filtering and individual copy buttons.
 
 ## 7. States, motion, and accessibility
-Loading skeletons matching layout, error fallback with retry, not-found page with link home, hover/focus/active/disabled states. Transitions `150ms` only. Respect `prefers-reduced-motion`. WCAG AA+ monochrome contrast, `2px` focus ring, semantic landmarks, skip-to-content link, `lang="en"` across UI and code blocks.
+Loading skeletons matching layout, error fallback with retry, not-found page with link home, hover/focus/disabled states. Color/border transitions `150ms` only (zero hover jump or scale jitter). Respect `prefers-reduced-motion`. WCAG AA+ contrast, `2px` focus ring, semantic landmarks, skip-to-content link, `lang="en"` across UI and code blocks.

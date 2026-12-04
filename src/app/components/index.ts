@@ -6,3 +6,5 @@ export { LiveOutputPanel } from "./LiveOutputPanel";
 export { PackageToggleGrid } from "./PackageToggleGrid";
 export { PresetBar } from "./PresetBar";
 export { SetupCommandsPanel } from "./SetupCommandsPanel";
+export { SetupModeSwitch } from "./SetupModeSwitch";
+export { WorkbenchHeader } from "./WorkbenchHeader";

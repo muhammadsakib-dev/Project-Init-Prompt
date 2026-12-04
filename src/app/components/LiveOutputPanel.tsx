@@ -1,15 +1,15 @@
 "use client";
 
-import { Check, FolderTree, Sparkles, Terminal } from "lucide-react";
+import { Check, FolderTree } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { CodeBlock, StackBadgeList } from "@/components";
-import { buildSetupCommandBlocks } from "@/lib/setup-blocks";
+import { buildSetupCommandBlocks, type ShellFormat } from "@/lib/setup-blocks";
 import type { DailyCommandsData, GeneratedCustomizeOutput } from "@/types";
 import { DailyCommandsTable } from "./DailyCommandsTable";
 import { SetupCommandsPanel } from "./SetupCommandsPanel";
+import { type SetupMode, SetupModeSwitch } from "./SetupModeSwitch";
 
 type OutputTab = "setup" | "meta" | "daily";
-type SetupMode = "commands" | "prompt";
 
 const OUTPUT_TABS: { id: OutputTab; shortcut: string; label: string }[] = [
   { id: "setup", shortcut: "1", label: "1. Project Setup" },
@@ -28,6 +28,7 @@ export function LiveOutputPanel({
 }: LiveOutputPanelProps) {
   const [activeTab, setActiveTab] = useState<OutputTab>("setup");
   const [setupMode, setSetupMode] = useState<SetupMode>("commands");
+  const [shellFormat, setShellFormat] = useState<ShellFormat>("bash");
   const [showTree, setShowTree] = useState(false);
   const [copiedTabs, setCopiedTabs] = useState<OutputTab[]>([]);
   const [completedSignatures, setCompletedSignatures] = useState<
@@ -35,7 +36,10 @@ export function LiveOutputPanel({
   >({});
   const baseId = useId();
 
-  const setupBlocks = useMemo(() => buildSetupCommandBlocks(output), [output]);
+  const setupBlocks = useMemo(
+    () => buildSetupCommandBlocks(output, shellFormat),
+    [output, shellFormat],
+  );
   const doneCount = setupBlocks.filter(
     (b) => completedSignatures[b.id] === b.content,
   ).length;
@@ -83,11 +87,8 @@ export function LiveOutputPanel({
         return;
       }
       const matched = OUTPUT_TABS.find((t) => t.shortcut === event.key);
-      if (matched) {
-        setActiveTab(matched.id);
-      }
+      if (matched) setActiveTab(matched.id);
     };
-
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
@@ -109,9 +110,9 @@ export function LiveOutputPanel({
     <section
       id="live-output"
       aria-labelledby="live-output-heading"
-      className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5"
+      className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5 shadow-sm"
     >
-      <div className="space-y-2 border-b border-ph-border pb-4">
+      <div className="space-y-2.5 border-b border-ph-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h2
@@ -120,7 +121,7 @@ export function LiveOutputPanel({
             >
               Generated Output (Live)
             </h2>
-            <span className="rounded-md border border-ph-border bg-ph-subtle px-2 py-0.5 font-mono text-xs text-ph-muted">
+            <span className="rounded-full border border-ph-accent-border/40 bg-ph-accent-soft px-2.5 py-0.5 font-mono text-xs font-medium text-ph-accent-text">
               {output.stackBadges.length} items
             </span>
           </div>
@@ -129,10 +130,10 @@ export function LiveOutputPanel({
             type="button"
             aria-expanded={showTree}
             onClick={() => setShowTree((prev) => !prev)}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ${
               showTree
-                ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
+                ? "border-ph-primary bg-ph-primary text-ph-on-primary"
+                : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-primary hover:bg-ph-accent-soft hover:text-ph-accent-text"
             }`}
           >
             <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
@@ -148,6 +149,7 @@ export function LiveOutputPanel({
               label="Target Project Structure"
               language="tree"
               variant="command"
+              downloadName="folder-structure.txt"
               content={output.folderTree}
             />
           </div>
@@ -158,7 +160,7 @@ export function LiveOutputPanel({
         role="tablist"
         aria-label="Generated output tabs (press 1-3)"
         onKeyDown={handleTabKeyDown}
-        className="grid grid-cols-1 gap-1.5 rounded-lg border border-ph-border bg-ph-bg p-1 sm:grid-cols-3"
+        className="grid grid-cols-1 gap-1.5 rounded-xl border border-ph-border bg-ph-subtle p-1 sm:grid-cols-3"
       >
         {OUTPUT_TABS.map((tab) => {
           const selected = activeTab === tab.id;
@@ -173,18 +175,18 @@ export function LiveOutputPanel({
               aria-controls={`${baseId}-panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
+              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors duration-150 ${
                 selected
-                  ? "bg-ph-primary text-ph-on-primary"
-                  : "text-ph-muted hover:text-ph-text"
+                  ? "bg-ph-primary text-ph-on-primary shadow-sm"
+                  : "text-ph-muted hover:bg-ph-surface/60 hover:text-ph-text"
               }`}
             >
               <span>{tab.label}</span>
               {tab.id === "setup" && (
                 <span
-                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums ${
                     selected
-                      ? "bg-ph-on-primary/15 text-ph-on-primary"
+                      ? "bg-white/20 text-white"
                       : "border border-ph-border bg-ph-surface text-ph-muted"
                   }`}
                 >
@@ -206,45 +208,13 @@ export function LiveOutputPanel({
           aria-labelledby={`${baseId}-tab-setup`}
           className="space-y-4"
         >
-          <div className="space-y-2 rounded-xl border border-ph-border bg-ph-bg p-2.5">
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-ph-border bg-ph-surface p-1">
-              <button
-                type="button"
-                aria-pressed={setupMode === "commands"}
-                onClick={() => setSetupMode("commands")}
-                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
-                  setupMode === "commands"
-                    ? "bg-ph-primary text-ph-on-primary"
-                    : "text-ph-muted hover:text-ph-text"
-                }`}
-              >
-                <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Setup Commands</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={setupMode === "prompt"}
-                onClick={() => setSetupMode("prompt")}
-                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
-                  setupMode === "prompt"
-                    ? "bg-ph-primary text-ph-on-primary"
-                    : "text-ph-muted hover:text-ph-text"
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Init Prompt</span>
-              </button>
-            </div>
-            <p className="px-1 text-xs font-medium text-ph-muted">
-              {setupMode === "commands"
-                ? "Run terminal steps manually in sequence."
-                : "Paste this prompt into your AI coding agent to scaffold automatically."}
-            </p>
-          </div>
+          <SetupModeSwitch mode={setupMode} onChange={setSetupMode} />
 
           {setupMode === "commands" ? (
             <SetupCommandsPanel
               blocks={setupBlocks}
+              shellFormat={shellFormat}
+              onShellFormatChange={setShellFormat}
               completedSignatures={completedSignatures}
               onCompleteStep={handleCompleteStep}
               onToggleStep={handleToggleStep}
@@ -256,6 +226,7 @@ export function LiveOutputPanel({
               label="Project Initialization Prompt"
               language="markdown"
               variant="prompt"
+              downloadName="init-prompt.md"
               content={output.initPrompt}
               onCopySuccess={() => markTabCopied("setup")}
             />
@@ -272,13 +243,16 @@ export function LiveOutputPanel({
         >
           <p className="text-sm text-ph-muted">
             Paste this prompt after scaffolding to generate your project{" "}
-            <code className="font-mono text-xs text-ph-text">AGENTS.md</code>{" "}
+            <code className="rounded bg-ph-accent-soft px-1.5 py-0.5 font-mono text-xs text-ph-accent-text">
+              AGENTS.md
+            </code>{" "}
             rulebook.
           </p>
           <CodeBlock
             label="Master Meta-Prompt (AGENTS.md)"
             language="markdown"
             variant="prompt"
+            downloadName="agents-meta-prompt.md"
             content={output.metaPrompt}
             onCopySuccess={() => markTabCopied("meta")}
           />

@@ -17,10 +17,10 @@ function InlineCopyButton({ text }: { text: string }) {
         aria-label={`Copy ${text}`}
         className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
           copyState === "copied"
-            ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
+            ? "border-ph-success bg-ph-success text-white"
             : copyState === "failed"
-              ? "border-dashed border-ph-border-strong bg-ph-subtle text-ph-text"
-              : "border-ph-border bg-ph-surface text-ph-text hover:border-ph-border-strong"
+              ? "border-ph-danger bg-ph-danger-soft text-ph-danger-text"
+              : "border-ph-border bg-ph-surface text-ph-text hover:border-ph-primary hover:bg-ph-accent-soft hover:text-ph-accent-text"
         }`}
       >
         {copyState === "copied" ? (
@@ -86,7 +86,7 @@ export function DailyCommandsTable({ commands }: DailyCommandsTableProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Filter commands..."
             aria-label="Filter daily commands"
-            className="h-10 w-full rounded-lg border border-ph-border bg-ph-bg pr-9 pl-9 text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-border-strong"
+            className="h-10 w-full rounded-lg border border-ph-border bg-ph-bg pr-9 pl-9 text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-primary"
           />
           {query && (
             <button
@@ -104,14 +104,14 @@ export function DailyCommandsTable({ commands }: DailyCommandsTableProps) {
       {filteredRows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-ph-border bg-ph-bg p-6 text-center text-sm text-ph-muted">
           No commands matching{" "}
-          <span className="font-mono text-ph-text">{query}</span>.
+          <span className="font-mono text-ph-accent-text">{query}</span>.
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-xl border border-ph-border bg-ph-surface md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-ph-border bg-ph-surface shadow-sm md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-ph-border bg-ph-subtle text-xs font-semibold text-ph-muted">
+                <tr className="border-b border-ph-border bg-ph-accent-soft/60 text-xs font-semibold text-ph-accent-text">
                   <th className="px-4 py-3">Task</th>
                   <th className="px-4 py-3">Frontend (Next.js)</th>
                   <th className="px-4 py-3">Backend (Express + TS)</th>
@@ -119,7 +119,10 @@ export function DailyCommandsTable({ commands }: DailyCommandsTableProps) {
               </thead>
               <tbody className="divide-y divide-ph-border">
                 {filteredRows.map((row) => (
-                  <tr key={row.id}>
+                  <tr
+                    key={row.id}
+                    className="transition-colors duration-150 hover:bg-ph-subtle/50"
+                  >
                     <td className="px-4 py-3 font-medium text-ph-text">
                       {row.task}
                     </td>

@@ -25,7 +25,7 @@ export function SectionCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-ph-border bg-ph-surface transition-colors duration-150 hover:border-ph-border-strong/50"
+      className="rounded-xl border border-ph-border bg-ph-surface shadow-sm transition-colors duration-150 hover:border-ph-accent-border/50"
     >
       <div className="flex items-start justify-between gap-3 p-5">
         <button
@@ -43,7 +43,7 @@ export function SectionCard({
                 {title}
               </h2>
               {badge && (
-                <span className="rounded-md border border-ph-border bg-ph-subtle px-2 py-0.5 font-mono text-xs text-ph-muted">
+                <span className="rounded-full border border-ph-accent-border/40 bg-ph-accent-soft px-2.5 py-0.5 font-mono text-xs font-medium text-ph-accent-text">
                   {badge}
                 </span>
               )}
@@ -55,7 +55,11 @@ export function SectionCard({
 
           <span
             aria-hidden="true"
-            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ph-border bg-ph-bg text-ph-text transition-colors duration-150"
+            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
+              isOpen
+                ? "border-ph-accent-border/40 bg-ph-accent-soft text-ph-accent-text"
+                : "border-ph-border bg-ph-bg text-ph-muted"
+            }`}
           >
             {isOpen ? (
               <ChevronUp className="h-4 w-4" />

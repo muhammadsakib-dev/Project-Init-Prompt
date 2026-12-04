@@ -40,28 +40,26 @@ export function ChoiceOptionGrid<T extends string>({
               }
               className={`min-h-[44px] rounded-lg border p-3 text-left transition-colors duration-150 ${
                 selected
-                  ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                  : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
+                  ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/20"
+                  : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
               }`}
             >
-              <span className="flex items-center justify-between gap-2 text-sm font-semibold">
+              <span className="flex items-center justify-between gap-2 text-sm font-semibold text-ph-text">
                 <span>{option.label}</span>
                 {selected ? (
-                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ph-primary text-ph-on-primary">
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                  </span>
                 ) : (
                   showBackendHint &&
                   option.requiresBackend && (
-                    <span className="rounded border border-ph-border bg-ph-surface px-1.5 py-0.5 font-mono text-[10px] font-normal text-ph-muted">
+                    <span className="rounded-md border border-ph-warning-border/50 bg-ph-warning-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-ph-warning-text">
                       + Express
                     </span>
                   )
                 )}
               </span>
-              <span
-                className={`mt-0.5 block text-xs ${
-                  selected ? "text-ph-on-primary/80" : "text-ph-muted"
-                }`}
-              >
+              <span className="mt-0.5 block text-xs text-ph-muted">
                 {option.hint}
               </span>
             </button>

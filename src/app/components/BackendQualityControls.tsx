@@ -124,7 +124,7 @@ export function BackendQualityControls({
 
         <div className="space-y-2">
           <p className="text-sm font-medium text-ph-text">
-            Media, Email & Security
+            Media, Email &amp; Security
           </p>
           <PackageToggleGrid
             items={serviceItems}
@@ -171,17 +171,16 @@ export function BackendQualityControls({
                   onClick={() => onStructureChange(option.value)}
                   className={`min-h-[44px] rounded-lg border p-3 text-left transition-colors duration-150 ${
                     selected
-                      ? "border-ph-border-strong bg-ph-subtle"
-                      : "border-ph-border bg-ph-bg hover:border-ph-border-strong"
+                      ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/20"
+                      : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2 text-sm font-semibold text-ph-text">
                     <span>{option.label}</span>
                     {selected && (
-                      <Check
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ph-primary text-ph-on-primary">
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      </span>
                     )}
                   </span>
                   <span className="mt-1 block truncate font-mono text-[11px] text-ph-muted">
@@ -211,8 +210,8 @@ export function BackendQualityControls({
                   onClick={() => onMaxLinesChange(option.value)}
                   className={`min-h-[44px] rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 ${
                     selected
-                      ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
+                      ? "border-ph-primary bg-ph-primary text-ph-on-primary"
+                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong hover:bg-ph-subtle"
                   }`}
                 >
                   {option.label}
@@ -228,7 +227,7 @@ export function BackendQualityControls({
             <button
               type="button"
               onClick={onToggleAllCleanRules}
-              className="rounded-md border border-ph-border bg-ph-bg px-2 py-0.5 text-xs font-medium text-ph-muted transition-colors duration-150 hover:border-ph-border-strong hover:text-ph-text"
+              className="rounded-md border border-ph-accent-border/40 bg-ph-accent-soft px-2.5 py-0.5 text-xs font-medium text-ph-accent-text transition-colors duration-150 hover:border-ph-primary"
             >
               {allRulesSelected ? "Clear all" : "Select all"}
             </button>

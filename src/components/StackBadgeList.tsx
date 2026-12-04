@@ -10,16 +10,20 @@ export function StackBadgeList({ items, maxVisible }: StackBadgeListProps) {
 
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Selected tech stack">
-      {visibleItems.map((tech) => (
+      {visibleItems.map((tech, index) => (
         <li
           key={tech}
-          className="inline-flex items-center rounded-md border border-ph-border bg-ph-subtle px-2 py-0.5 font-mono text-xs font-medium text-ph-text"
+          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${
+            index < 2
+              ? "border-ph-accent-border/40 bg-ph-accent-soft text-ph-accent-text"
+              : "border-ph-border bg-ph-subtle text-ph-text"
+          }`}
         >
           {tech}
         </li>
       ))}
       {remainingCount > 0 && (
-        <li className="inline-flex items-center rounded-md border border-ph-border-strong bg-ph-primary px-2 py-0.5 font-mono text-xs font-medium text-ph-on-primary">
+        <li className="inline-flex items-center rounded-full border border-ph-primary bg-ph-primary px-2.5 py-0.5 font-mono text-xs font-medium text-ph-on-primary">
           +{remainingCount}
         </li>
       )}
