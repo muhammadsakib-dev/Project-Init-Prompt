@@ -1,12 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { RotateCcw, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import {
   AUTH_OPTIONS,
   DATABASE_OPTIONS,
   DEFAULT_CUSTOMIZE_SELECTIONS,
   PACKAGE_OPTIONS,
+  PAYMENT_OPTIONS,
 } from "@/data/customize-options";
+import { CLEAN_CODE_RULE_OPTIONS } from "@/data/customize-quality-options";
 import { generateCustomizeOutput } from "@/lib/customize-generator";
 import { useStoredState } from "@/lib/storage";
 import type {
@@ -31,6 +34,11 @@ import {
 
 const WORKBENCH_STORAGE_KEY = "prompt-hub-workbench-v3";
 
+interface AutoBackendNotice {
+  reason: string;
+  previous: CustomizeSelections;
+}
+
 interface HomeClientProps {
   dailyCommands: DailyCommandsData;
 }
@@ -40,6 +48,8 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
     WORKBENCH_STORAGE_KEY,
     DEFAULT_CUSTOMIZE_SELECTIONS,
   );
+  const [autoBackendNotice, setAutoBackendNotice] =
+    useState<AutoBackendNotice | null>(null);
 
   const output = useMemo(
     () => generateCustomizeOutput(selections),
@@ -58,7 +68,21 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
             : [...prev.packages, "backend-security"],
         };
 
+  const applySelection = (
+    reason: string | null,
+    buildNext: (base: CustomizeSelections) => CustomizeSelections,
+  ) => {
+    const activatingBackend =
+      Boolean(reason) && selections.backend !== "express-ts";
+    if (activatingBackend && reason) {
+      setAutoBackendNotice({ reason, previous: selections });
+    }
+    const base = activatingBackend ? ensureBackend(selections) : selections;
+    setSelections(buildNext(base));
+  };
+
   const handleBackendChange = (backend: CustomBackendOption) => {
+    setAutoBackendNotice(null);
     if (backend === "none") {
       const backendPkgs = new Set(
         PACKAGE_OPTIONS.filter((p) => p.requiresBackend).map((p) => p.id),
@@ -89,45 +113,49 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
     database: CustomDatabaseOption,
     requiresBackend: boolean,
   ) => {
-    setSelections((prev) => {
-      const next = requiresBackend ? ensureBackend(prev) : prev;
-      return { ...next, database };
-    });
+    const label =
+      DATABASE_OPTIONS.find((d) => d.value === database)?.label ?? database;
+    applySelection(requiresBackend ? label : null, (base) => ({
+      ...base,
+      database,
+    }));
   };
 
   const handleAuthChange = (
     auth: CustomAuthOption,
     requiresBackend: boolean,
   ) => {
-    setSelections((prev) => {
-      const next = requiresBackend ? ensureBackend(prev) : prev;
-      return { ...next, auth };
-    });
+    const label = AUTH_OPTIONS.find((a) => a.value === auth)?.label ?? auth;
+    applySelection(requiresBackend ? label : null, (base) => ({
+      ...base,
+      auth,
+    }));
   };
 
   const handleTogglePayment = (gateway: CustomPaymentGatewayId) => {
-    setSelections((prev) => {
-      const exists = prev.payments.includes(gateway);
-      const payments = exists
-        ? prev.payments.filter((item) => item !== gateway)
-        : [...prev.payments, gateway];
-      const next = !exists ? ensureBackend(prev) : prev;
-      return { ...next, payments };
-    });
+    const exists = selections.payments.includes(gateway);
+    const label =
+      PAYMENT_OPTIONS.find((p) => p.value === gateway)?.label ?? gateway;
+    applySelection(!exists ? label : null, (base) => ({
+      ...base,
+      payments: exists
+        ? base.payments.filter((item) => item !== gateway)
+        : [...base.payments, gateway],
+    }));
   };
 
   const handleTogglePackage = (
     id: CustomPackageId,
     requiresBackend: boolean,
   ) => {
-    setSelections((prev) => {
-      const exists = prev.packages.includes(id);
-      const packages = exists
-        ? prev.packages.filter((item) => item !== id)
-        : [...prev.packages, id];
-      const next = !exists && requiresBackend ? ensureBackend(prev) : prev;
-      return { ...next, packages };
-    });
+    const exists = selections.packages.includes(id);
+    const label = PACKAGE_OPTIONS.find((p) => p.id === id)?.label ?? id;
+    applySelection(!exists && requiresBackend ? label : null, (base) => ({
+      ...base,
+      packages: exists
+        ? base.packages.filter((item) => item !== id)
+        : [...base.packages, id],
+    }));
   };
 
   const handleToggleCleanRule = (rule: CustomCleanCodeRuleId) => {
@@ -138,6 +166,15 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
         : [...prev.cleanCodeRules, rule];
       return { ...prev, cleanCodeRules };
     });
+  };
+
+  const handleToggleAllCleanRules = () => {
+    const allIds = CLEAN_CODE_RULE_OPTIONS.map((r) => r.id);
+    setSelections((prev) => ({
+      ...prev,
+      cleanCodeRules:
+        prev.cleanCodeRules.length === allIds.length ? [] : allIds,
+    }));
   };
 
   return (
@@ -156,9 +193,49 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
 
       <PresetBar
         selections={selections}
-        onApplyPreset={setSelections}
-        onReset={() => setSelections(DEFAULT_CUSTOMIZE_SELECTIONS)}
+        onApplyPreset={(presetSelections) => {
+          setAutoBackendNotice(null);
+          setSelections(presetSelections);
+        }}
+        onReset={() => {
+          setAutoBackendNotice(null);
+          setSelections(DEFAULT_CUSTOMIZE_SELECTIONS);
+        }}
       />
+
+      {autoBackendNotice && (
+        <output className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ph-border-strong bg-ph-surface px-4 py-2.5 text-sm">
+          <p className="text-ph-text">
+            Enabled <span className="font-semibold">Express.js + TS</span>{" "}
+            backend automatically for{" "}
+            <span className="font-mono text-xs underline underline-offset-4">
+              {autoBackendNotice.reason}
+            </span>
+            .
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSelections(autoBackendNotice.previous);
+                setAutoBackendNotice(null);
+              }}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-ph-border bg-ph-bg px-2.5 text-xs font-semibold text-ph-text hover:border-ph-border-strong"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss notice"
+              onClick={() => setAutoBackendNotice(null)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-ph-border bg-ph-bg text-ph-muted hover:border-ph-border-strong hover:text-ph-text"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </output>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div id="builder-controls" className="space-y-5 lg:col-span-5">
@@ -187,6 +264,7 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
               setSelections((prev) => ({ ...prev, maxFileLines }))
             }
             onToggleCleanRule={handleToggleCleanRule}
+            onToggleAllCleanRules={handleToggleAllCleanRules}
           />
         </div>
 

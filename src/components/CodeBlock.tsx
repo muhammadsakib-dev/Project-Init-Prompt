@@ -9,6 +9,8 @@ interface CodeBlockProps {
   language: string;
   content: string;
   variant?: "prompt" | "command";
+  copyLabel?: string;
+  onCopySuccess?: () => void;
 }
 
 export function CodeBlock({
@@ -16,13 +18,15 @@ export function CodeBlock({
   language,
   content,
   variant = "prompt",
+  copyLabel,
+  onCopySuccess,
 }: CodeBlockProps) {
-  const { copyState, triggerCopy } = useCopyAction(content);
+  const { copyState, triggerCopy } = useCopyAction(content, onCopySuccess);
   const [isExpanded, setIsExpanded] = useState(false);
 
+  const lineCount = content.split("\n").length;
   const isLongPrompt =
-    variant === "prompt" &&
-    (content.split("\n").length > 11 || content.length > 560);
+    variant === "prompt" && (lineCount > 11 || content.length > 560);
 
   const { buttonText, announcement } = getCopyUiMeta(copyState);
 
@@ -34,7 +38,7 @@ export function CodeBlock({
             {label}
           </span>
           <span className="shrink-0 rounded border border-ph-code-border bg-ph-code-bg px-2 py-0.5 font-mono text-xs text-ph-code-muted">
-            {language}
+            {language} · {lineCount}L
           </span>
         </div>
 
@@ -46,7 +50,7 @@ export function CodeBlock({
               ? "border-[#FAFAFA] bg-[#FAFAFA] text-[#09090B]"
               : copyState === "failed"
                 ? "border-dashed border-[#FAFAFA] bg-[#18181B] text-[#FAFAFA]"
-                : "border-ph-code-border bg-ph-code-bg text-ph-code-text hover:border-[#FAFAFA] active:scale-[0.98]"
+                : "border-ph-code-border bg-ph-code-bg text-ph-code-text hover:border-[#FAFAFA]"
           }`}
         >
           {copyState === "copied" ? (
@@ -56,7 +60,9 @@ export function CodeBlock({
           ) : (
             <Copy className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{buttonText}</span>
+          <span>
+            {copyState === "idle" && copyLabel ? copyLabel : buttonText}
+          </span>
         </button>
       </div>
 

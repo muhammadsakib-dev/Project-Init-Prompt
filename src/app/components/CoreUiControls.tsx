@@ -1,17 +1,23 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { SectionCard } from "@/components";
 import {
   BACKEND_OPTIONS,
   PACKAGE_OPTIONS,
   UI_LIBRARY_OPTIONS,
 } from "@/data/customize-options";
+import { sanitizeProjectName } from "@/lib/customize-helpers";
 import type {
   CustomBackendOption,
   CustomizeSelections,
   CustomPackageId,
   CustomUiLibrary,
 } from "@/types";
+import { ChoiceOptionGrid } from "./ChoiceOptionGrid";
 import { PackageToggleGrid } from "./PackageToggleGrid";
+
+const SAMPLE_SLUGS = ["my-app", "saas-hub", "shop-api"];
 
 interface CoreUiControlsProps {
   selections: CustomizeSelections;
@@ -46,93 +52,79 @@ export function CoreUiControls({
     extra: p.requiresBackend,
   }));
 
+  const normalizedSlug = sanitizeProjectName(selections.projectName);
+  const resolvedPath =
+    selections.backend === "express-ts"
+      ? `${normalizedSlug}/ (frontend/ + backend/)`
+      : `${normalizedSlug}/`;
+
+  const selectedUiCount = [...uiExtras, ...stateForms].filter((item) =>
+    selections.packages.includes(item.id),
+  ).length;
+  const uiLabel = selections.uiLibrary === "shadcn" ? "shadcn/ui" : "daisyUI";
+  const coreSummary = `${selections.backend === "express-ts" ? "Next.js + Express" : "Frontend-Only"} · ${normalizedSlug}/`;
+  const uiSummary = `${uiLabel} · ${selectedUiCount} selected`;
+
   return (
     <div className="space-y-5">
-      <section
-        aria-labelledby="ctrl-core-heading"
-        className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5"
+      <SectionCard
+        headingId="ctrl-core-heading"
+        title="1. Core Architecture & Project"
+        badge="Next.js · TS · Tailwind · Biome"
+        summary={coreSummary}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="ctrl-core-heading"
-            className="text-[18px] font-semibold text-ph-text"
-          >
-            1. Core Architecture & Project
-          </h2>
-          <span className="rounded-md border border-ph-border bg-ph-subtle px-2 py-0.5 font-mono text-xs text-ph-muted">
-            Next.js · TS · Tailwind · Biome
-          </span>
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="project-folder-name"
-            className="block text-sm font-medium text-ph-text"
-          >
-            Project folder name
-          </label>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="project-folder-name"
+              className="block text-sm font-medium text-ph-text"
+            >
+              Project folder name
+            </label>
+            <span className="font-mono text-xs text-ph-muted">
+              {resolvedPath}
+            </span>
+          </div>
           <input
             id="project-folder-name"
             type="text"
-            disabled={selections.backend === "express-ts"}
-            value={
-              selections.backend === "express-ts"
-                ? "frontend / backend"
-                : selections.projectName
-            }
+            value={selections.projectName}
             onChange={(event) => onProjectNameChange(event.target.value)}
-            placeholder="my-landing-page"
-            className="h-11 w-full rounded-lg border border-ph-border bg-ph-bg px-3 font-mono text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-border-strong disabled:cursor-not-allowed disabled:opacity-60"
+            placeholder="my-fullstack-app"
+            className="h-11 w-full rounded-lg border border-ph-border bg-ph-bg px-3 font-mono text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-border-strong"
           />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-ph-muted">Quick fill:</span>
+            {SAMPLE_SLUGS.map((slug) => (
+              <button
+                key={slug}
+                type="button"
+                onClick={() => onProjectNameChange(slug)}
+                className={`rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors duration-150 ${
+                  normalizedSlug === slug
+                    ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
+                    : "border-ph-border bg-ph-bg text-ph-muted hover:border-ph-border-strong hover:text-ph-text"
+                }`}
+              >
+                {slug}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ph-text">
-            Backend selection
-          </legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {BACKEND_OPTIONS.map((option) => {
-              const selected = selections.backend === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onBackendChange(option.value)}
-                  className={`min-h-[44px] rounded-lg border p-3 text-left transition-colors duration-150 ${
-                    selected
-                      ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">
-                    {option.label}
-                  </span>
-                  <span
-                    className={`mt-0.5 block text-xs ${
-                      selected ? "text-ph-on-primary/80" : "text-ph-muted"
-                    }`}
-                  >
-                    {option.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      </section>
+        <ChoiceOptionGrid
+          legend="Backend selection"
+          options={BACKEND_OPTIONS}
+          selectedValue={selections.backend}
+          onSelect={(value) => onBackendChange(value)}
+        />
+      </SectionCard>
 
-      <section
-        aria-labelledby="ctrl-ui-heading"
-        className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5"
+      <SectionCard
+        headingId="ctrl-ui-heading"
+        title="2. UI Library, Charts & State"
+        summary={uiSummary}
       >
-        <h2
-          id="ctrl-ui-heading"
-          className="text-[18px] font-semibold text-ph-text"
-        >
-          2. UI Library, Charts & State
-        </h2>
-
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ph-text">
             Primary UI library
@@ -152,8 +144,14 @@ export function CoreUiControls({
                       : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
                   }`}
                 >
-                  <span className="block text-sm font-semibold">
-                    {option.label}
+                  <span className="flex items-center justify-between gap-1.5 text-sm font-semibold">
+                    <span>{option.label}</span>
+                    {selected && (
+                      <Check
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
                   </span>
                   <span
                     className={`block truncate font-mono text-[11px] ${
@@ -189,7 +187,7 @@ export function CoreUiControls({
             onToggle={onTogglePackage}
           />
         </div>
-      </section>
+      </SectionCard>
     </div>
   );
 }

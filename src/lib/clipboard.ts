@@ -52,8 +52,11 @@ export function getCopyUiMeta(copyState: CopyState): {
   };
 }
 
-export function useCopyAction(text: string) {
-  const [copyState, setCopyState] = useState<CopyState>("idle");
+export function useCopyAction(text: string, onCopied?: () => void) {
+  const [status, setStatus] = useState<{ state: CopyState; forText: string }>({
+    state: "idle",
+    forText: text,
+  });
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -69,11 +72,15 @@ export function useCopyAction(text: string) {
       window.clearTimeout(timerRef.current);
     }
     const ok = await copyTextToClipboard(text);
-    setCopyState(ok ? "copied" : "failed");
+    setStatus({ state: ok ? "copied" : "failed", forText: text });
+    if (ok) {
+      onCopied?.();
+    }
     timerRef.current = window.setTimeout(() => {
-      setCopyState("idle");
+      setStatus({ state: "idle", forText: text });
     }, 2000);
   };
 
+  const copyState: CopyState = status.forText === text ? status.state : "idle";
   return { copyState, triggerCopy };
 }

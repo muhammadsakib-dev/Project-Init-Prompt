@@ -75,7 +75,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label={label}
       title={label}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ph-border bg-ph-surface text-ph-text transition-colors duration-150 hover:border-ph-border-strong hover:bg-ph-subtle active:scale-[0.98]"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ph-border bg-ph-surface text-ph-text transition-colors duration-150 hover:border-ph-border-strong hover:bg-ph-subtle"
     >
       {activeTheme === null ? (
         <Sun className="h-5 w-5 opacity-0" aria-hidden="true" />

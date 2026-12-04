@@ -19,6 +19,7 @@ export function PresetBar({
   onReset,
 }: PresetBarProps) {
   const activePresetId = findMatchingPresetId(selections);
+  const activePreset = CUSTOMIZE_PRESETS.find((p) => p.id === activePresetId);
 
   return (
     <section
@@ -27,7 +28,7 @@ export function PresetBar({
       className="space-y-3 rounded-xl border border-ph-border bg-ph-surface p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Zap className="h-4 w-4 text-ph-text" aria-hidden="true" />
           <h2
             id="instant-templates-heading"
@@ -35,6 +36,9 @@ export function PresetBar({
           >
             Instant Templates (1-Click Setup)
           </h2>
+          <span className="rounded-md border border-ph-border bg-ph-subtle px-2 py-0.5 font-mono text-xs text-ph-muted">
+            {activePreset ? `Active: ${activePreset.label}` : "Custom Stack"}
+          </span>
         </div>
 
         <button

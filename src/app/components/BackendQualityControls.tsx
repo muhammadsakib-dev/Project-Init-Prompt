@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { SectionCard } from "@/components";
 import {
   AUTH_OPTIONS,
   DATABASE_OPTIONS,
@@ -21,6 +23,7 @@ import type {
   CustomPackageId,
   CustomPaymentGatewayId,
 } from "@/types";
+import { ChoiceOptionGrid } from "./ChoiceOptionGrid";
 import { PackageToggleGrid } from "./PackageToggleGrid";
 
 interface BackendQualityControlsProps {
@@ -35,6 +38,7 @@ interface BackendQualityControlsProps {
   onStructureChange: (structure: CustomFileStructureOption) => void;
   onMaxLinesChange: (maxLines: CustomMaxLinesOption) => void;
   onToggleCleanRule: (rule: CustomCleanCodeRuleId) => void;
+  onToggleAllCleanRules: () => void;
 }
 
 export function BackendQualityControls({
@@ -46,7 +50,10 @@ export function BackendQualityControls({
   onStructureChange,
   onMaxLinesChange,
   onToggleCleanRule,
+  onToggleAllCleanRules,
 }: BackendQualityControlsProps) {
+  const showBackendHint = selections.backend === "none";
+
   const serviceItems = PACKAGE_OPTIONS.filter(
     (p) => p.group === "backend-services",
   ).map((p) => ({
@@ -69,96 +76,51 @@ export function BackendQualityControls({
     description: r.promptRule,
   }));
 
+  const allRulesSelected =
+    selections.cleanCodeRules.length === CLEAN_CODE_RULE_OPTIONS.length;
+
+  const backendSummary =
+    selections.backend === "none"
+      ? "Disabled (selecting an item enables Express.js)"
+      : [
+          selections.database === "mongodb-mongoose" ? "MongoDB" : "No DB",
+          selections.auth === "better-auth" ? "Better Auth" : "No Auth",
+          selections.payments.length > 0
+            ? `${selections.payments.length} payment`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+  const qualitySummary = `${selections.maxFileLines}L max · ${selections.cleanCodeRules.length}/${CLEAN_CODE_RULE_OPTIONS.length} rules`;
+
   return (
     <div className="space-y-5">
-      <section
-        aria-labelledby="ctrl-backend-heading"
-        className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5"
+      <SectionCard
+        headingId="ctrl-backend-heading"
+        title="3. Database, Auth, Services & Payments"
+        summary={backendSummary}
       >
-        <div className="space-y-1">
-          <h2
-            id="ctrl-backend-heading"
-            className="text-[18px] font-semibold text-ph-text"
-          >
-            3. Database, Auth, Services & Payments
-          </h2>
-          <p className="text-xs text-ph-muted">
-            Selecting any backend-dependent option automatically enables the
-            Express.js backend.
-          </p>
-        </div>
+        <p className="text-xs text-ph-muted">
+          Selecting any backend-dependent option automatically enables the
+          Express.js backend.
+        </p>
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ph-text">Database</legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {DATABASE_OPTIONS.map((option) => {
-              const selected = selections.database === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() =>
-                    onDatabaseChange(option.value, option.requiresBackend)
-                  }
-                  className={`min-h-[44px] rounded-lg border p-3 text-left transition-colors duration-150 ${
-                    selected
-                      ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">
-                    {option.label}
-                  </span>
-                  <span
-                    className={`mt-0.5 block text-xs ${
-                      selected ? "text-ph-on-primary/80" : "text-ph-muted"
-                    }`}
-                  >
-                    {option.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <ChoiceOptionGrid
+          legend="Database"
+          options={DATABASE_OPTIONS}
+          selectedValue={selections.database}
+          showBackendHint={showBackendHint}
+          onSelect={onDatabaseChange}
+        />
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ph-text">
-            Authentication
-          </legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {AUTH_OPTIONS.map((option) => {
-              const selected = selections.auth === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() =>
-                    onAuthChange(option.value, option.requiresBackend)
-                  }
-                  className={`min-h-[44px] rounded-lg border p-3 text-left transition-colors duration-150 ${
-                    selected
-                      ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
-                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">
-                    {option.label}
-                  </span>
-                  <span
-                    className={`mt-0.5 block text-xs ${
-                      selected ? "text-ph-on-primary/80" : "text-ph-muted"
-                    }`}
-                  >
-                    {option.hint}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <ChoiceOptionGrid
+          legend="Authentication"
+          options={AUTH_OPTIONS}
+          selectedValue={selections.auth}
+          showBackendHint={showBackendHint}
+          onSelect={onAuthChange}
+        />
 
         <div className="space-y-2">
           <p className="text-sm font-medium text-ph-text">
@@ -167,6 +129,7 @@ export function BackendQualityControls({
           <PackageToggleGrid
             items={serviceItems}
             selectedIds={selections.packages}
+            showBackendHint={showBackendHint}
             onToggle={onTogglePackage}
           />
         </div>
@@ -178,27 +141,18 @@ export function BackendQualityControls({
           <PackageToggleGrid
             items={paymentItems}
             selectedIds={selections.payments}
+            showBackendHint={showBackendHint}
             onToggle={(id) => onTogglePayment(id)}
           />
         </div>
-      </section>
+      </SectionCard>
 
-      <section
-        aria-labelledby="ctrl-quality-heading"
-        className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5"
+      <SectionCard
+        headingId="ctrl-quality-heading"
+        title="4. File Structure & Clean Code Rules"
+        badge="Biome"
+        summary={qualitySummary}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="ctrl-quality-heading"
-            className="text-[18px] font-semibold text-ph-text"
-          >
-            4. File Structure & Clean Code Rules
-          </h2>
-          <span className="rounded-md border border-ph-border bg-ph-subtle px-2 py-0.5 font-mono text-xs text-ph-muted">
-            Biome
-          </span>
-        </div>
-
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ph-text">
             Folder architecture
@@ -221,8 +175,14 @@ export function BackendQualityControls({
                       : "border-ph-border bg-ph-bg hover:border-ph-border-strong"
                   }`}
                 >
-                  <span className="block text-sm font-semibold text-ph-text">
-                    {option.label}
+                  <span className="flex items-center justify-between gap-2 text-sm font-semibold text-ph-text">
+                    <span>{option.label}</span>
+                    {selected && (
+                      <Check
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
                   </span>
                   <span className="mt-1 block truncate font-mono text-[11px] text-ph-muted">
                     {option.tree}
@@ -263,14 +223,23 @@ export function BackendQualityControls({
         </fieldset>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium text-ph-text">Clean Code Rules</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-ph-text">Clean Code Rules</p>
+            <button
+              type="button"
+              onClick={onToggleAllCleanRules}
+              className="rounded-md border border-ph-border bg-ph-bg px-2 py-0.5 text-xs font-medium text-ph-muted transition-colors duration-150 hover:border-ph-border-strong hover:text-ph-text"
+            >
+              {allRulesSelected ? "Clear all" : "Select all"}
+            </button>
+          </div>
           <PackageToggleGrid
             items={cleanItems}
             selectedIds={selections.cleanCodeRules}
             onToggle={(id) => onToggleCleanRule(id)}
           />
         </div>
-      </section>
+      </SectionCard>
     </div>
   );
 }

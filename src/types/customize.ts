@@ -69,6 +69,7 @@ export interface GeneratedCustomizeOutput {
   backendCommand: string | null;
   frontendEnvExample: string | null;
   backendEnvExample: string | null;
+  folderTree: string;
   initPrompt: string;
   metaPrompt: string;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle, Check, Copy } from "lucide-react";
+import { AlertCircle, Check, Copy, Search, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { getCopyUiMeta, useCopyAction } from "@/lib/clipboard";
 import type { DailyCommandsData } from "@/types";
 
@@ -19,7 +20,7 @@ function InlineCopyButton({ text }: { text: string }) {
             ? "border-ph-border-strong bg-ph-primary text-ph-on-primary"
             : copyState === "failed"
               ? "border-dashed border-ph-border-strong bg-ph-subtle text-ph-text"
-              : "border-ph-border bg-ph-surface text-ph-text hover:border-ph-border-strong active:scale-[0.98]"
+              : "border-ph-border bg-ph-surface text-ph-text hover:border-ph-border-strong"
         }`}
       >
         {copyState === "copied" ? (
@@ -56,61 +57,110 @@ interface DailyCommandsTableProps {
 }
 
 export function DailyCommandsTable({ commands }: DailyCommandsTableProps) {
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const filteredRows = useMemo(() => {
+    if (!normalizedQuery) return commands.rows;
+    return commands.rows.filter(
+      (row) =>
+        row.task.toLowerCase().includes(normalizedQuery) ||
+        row.frontendCommand.toLowerCase().includes(normalizedQuery) ||
+        row.backendCommand.toLowerCase().includes(normalizedQuery),
+    );
+  }, [commands.rows, normalizedQuery]);
+
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ph-muted">{commands.note}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ph-muted">{commands.note}</p>
 
-      <div className="hidden overflow-x-auto rounded-xl border border-ph-border bg-ph-surface md:block">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-ph-border bg-ph-subtle text-xs font-semibold text-ph-muted">
-              <th className="px-4 py-3">Task</th>
-              <th className="px-4 py-3">Frontend (Next.js)</th>
-              <th className="px-4 py-3">Backend (Express + TS)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-ph-border">
-            {commands.rows.map((row) => (
-              <tr key={row.id}>
-                <td className="px-4 py-3 font-medium text-ph-text">
-                  {row.task}
-                </td>
-                <td className="px-4 py-3">
-                  <CommandWithCopy command={row.frontendCommand} />
-                </td>
-                <td className="px-4 py-3">
-                  <CommandWithCopy command={row.backendCommand} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="relative w-full sm:w-64">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ph-muted"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filter commands..."
+            aria-label="Filter daily commands"
+            className="h-10 w-full rounded-lg border border-ph-border bg-ph-bg pr-9 pl-9 text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-border-strong"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear filter"
+              className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-ph-muted hover:text-ph-text"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      <ul className="space-y-3 md:hidden">
-        {commands.rows.map((row) => (
-          <li
-            key={row.id}
-            className="min-w-0 space-y-3 overflow-hidden rounded-xl border border-ph-border bg-ph-surface p-4"
-          >
-            <p className="text-sm font-semibold text-ph-text">{row.task}</p>
-            <div className="space-y-2">
-              <div>
-                <p className="mb-1 text-xs font-medium text-ph-muted">
-                  Frontend (Next.js)
-                </p>
-                <CommandWithCopy command={row.frontendCommand} />
-              </div>
-              <div>
-                <p className="mb-1 text-xs font-medium text-ph-muted">
-                  Backend (Express + TS)
-                </p>
-                <CommandWithCopy command={row.backendCommand} />
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {filteredRows.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-ph-border bg-ph-bg p-6 text-center text-sm text-ph-muted">
+          No commands matching{" "}
+          <span className="font-mono text-ph-text">{query}</span>.
+        </div>
+      ) : (
+        <>
+          <div className="hidden overflow-x-auto rounded-xl border border-ph-border bg-ph-surface md:block">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-ph-border bg-ph-subtle text-xs font-semibold text-ph-muted">
+                  <th className="px-4 py-3">Task</th>
+                  <th className="px-4 py-3">Frontend (Next.js)</th>
+                  <th className="px-4 py-3">Backend (Express + TS)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ph-border">
+                {filteredRows.map((row) => (
+                  <tr key={row.id}>
+                    <td className="px-4 py-3 font-medium text-ph-text">
+                      {row.task}
+                    </td>
+                    <td className="px-4 py-3">
+                      <CommandWithCopy command={row.frontendCommand} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <CommandWithCopy command={row.backendCommand} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="space-y-3 md:hidden">
+            {filteredRows.map((row) => (
+              <li
+                key={row.id}
+                className="min-w-0 space-y-3 overflow-hidden rounded-xl border border-ph-border bg-ph-surface p-4"
+              >
+                <p className="text-sm font-semibold text-ph-text">{row.task}</p>
+                <div className="space-y-2">
+                  <div>
+                    <p className="mb-1 text-xs font-medium text-ph-muted">
+                      Frontend (Next.js)
+                    </p>
+                    <CommandWithCopy command={row.frontendCommand} />
+                  </div>
+                  <div>
+                    <p className="mb-1 text-xs font-medium text-ph-muted">
+                      Backend (Express + TS)
+                    </p>
+                    <CommandWithCopy command={row.backendCommand} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

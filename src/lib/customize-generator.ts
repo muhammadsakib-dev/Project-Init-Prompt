@@ -1,6 +1,7 @@
 import type { CustomizeSelections, GeneratedCustomizeOutput } from "@/types";
 import {
   buildBackendEnvExample,
+  buildFolderTreePreview,
   buildFrontendEnvExample,
   describeStackLabels,
   hasBackend,
@@ -14,15 +15,23 @@ import {
 
 function buildFrontendCommand(selections: CustomizeSelections): string {
   const backendActive = hasBackend(selections);
-  const dirName = backendActive
-    ? "frontend"
-    : sanitizeProjectName(selections.projectName);
+  const projectSlug = sanitizeProjectName(selections.projectName);
+  const dirName = backendActive ? "frontend" : projectSlug;
 
-  const lines: string[] = [
-    "# 1. Create Next.js app (TypeScript, Tailwind CSS, App Router, Biome)",
-    `pnpm create next-app@latest ${dirName} --ts --tailwind --app --biome`,
-    `cd ${dirName}`,
-  ];
+  const lines: string[] = backendActive
+    ? [
+        `# 0. Create root workspace folder`,
+        `mkdir ${projectSlug} && cd ${projectSlug}`,
+        "",
+        "# 1. Create Next.js app (TypeScript, Tailwind CSS, App Router, Biome)",
+        `pnpm create next-app@latest ${dirName} --ts --tailwind --app --biome`,
+        `cd ${dirName}`,
+      ]
+    : [
+        "# 1. Create Next.js app (TypeScript, Tailwind CSS, App Router, Biome)",
+        `pnpm create next-app@latest ${dirName} --ts --tailwind --app --biome`,
+        `cd ${dirName}`,
+      ];
 
   const pkgs: string[] = [];
   if (hasPkg(selections, "lucide")) pkgs.push("lucide-react");
@@ -116,6 +125,7 @@ export function generateCustomizeOutput(
     backendCommand: buildBackendCommand(selections),
     frontendEnvExample: buildFrontendEnvExample(selections),
     backendEnvExample: buildBackendEnvExample(selections),
+    folderTree: buildFolderTreePreview(selections),
     initPrompt: buildCustomizeInitPrompt(selections, stackBadges),
     metaPrompt: buildCustomizeMetaPrompt(selections, stackBadges),
   };
