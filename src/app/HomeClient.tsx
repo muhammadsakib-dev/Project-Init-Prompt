@@ -29,7 +29,7 @@ import {
   PresetBar,
 } from "./components";
 
-const WORKBENCH_STORAGE_KEY = "prompt-hub-workbench-v2";
+const WORKBENCH_STORAGE_KEY = "prompt-hub-workbench-v3";
 
 interface HomeClientProps {
   dailyCommands: DailyCommandsData;

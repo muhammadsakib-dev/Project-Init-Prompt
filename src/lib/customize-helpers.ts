@@ -55,15 +55,38 @@ export function describeStackLabels(selections: CustomizeSelections): string[] {
   return stack;
 }
 
-export function buildEnvExample(
+export function buildFrontendEnvExample(
   selections: CustomizeSelections,
 ): string | null {
   const backendActive = hasBackend(selections);
   const lines: string[] = [];
 
   if (backendActive) {
-    lines.push("PORT=5000", "CLIENT_URL=http://localhost:3000");
+    lines.push(
+      'NEXT_PUBLIC_APP_URL="http://localhost:3000"',
+      'NEXT_PUBLIC_API_URL="http://localhost:5000"',
+    );
+  } else if (hasPkg(selections, "resend")) {
+    lines.push('RESEND_API_KEY=""');
   }
+
+  if (selections.auth === "better-auth") {
+    lines.push('NEXT_PUBLIC_BETTER_AUTH_URL="http://localhost:5000"');
+  }
+
+  if (selections.payments.includes("stripe")) {
+    lines.push('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=""');
+  }
+
+  return lines.length > 0 ? lines.join("\n") : null;
+}
+
+export function buildBackendEnvExample(
+  selections: CustomizeSelections,
+): string | null {
+  if (!hasBackend(selections)) return null;
+
+  const lines: string[] = ["PORT=5000", 'CLIENT_URL="http://localhost:3000"'];
 
   if (selections.database === "mongodb-mongoose") {
     lines.push(
@@ -74,7 +97,7 @@ export function buildEnvExample(
   if (selections.auth === "better-auth") {
     lines.push(
       'BETTER_AUTH_SECRET=""',
-      'BETTER_AUTH_URL="http://localhost:3000"',
+      'BETTER_AUTH_URL="http://localhost:5000"',
     );
   }
 
@@ -102,5 +125,5 @@ export function buildEnvExample(
     lines.push('STRIPE_SECRET_KEY=""', 'STRIPE_WEBHOOK_SECRET=""');
   }
 
-  return lines.length > 0 ? lines.join("\n") : null;
+  return lines.join("\n");
 }

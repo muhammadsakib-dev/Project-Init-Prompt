@@ -43,7 +43,7 @@ export function LiveOutputPanel({
     <section
       id="live-output"
       aria-labelledby="live-output-heading"
-      className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5 lg:sticky lg:top-20"
+      className="space-y-4 rounded-xl border border-ph-border bg-ph-surface p-5"
     >
       <div className="space-y-2 border-b border-ph-border pb-4">
         <div className="flex items-center justify-between gap-2">
@@ -107,6 +107,18 @@ export function LiveOutputPanel({
             variant="command"
             content={output.frontendCommand}
           />
+          {output.frontendEnvExample && (
+            <CodeBlock
+              label={
+                output.backendCommand
+                  ? "frontend/.env.example"
+                  : ".env.example (Frontend)"
+              }
+              language="dotenv"
+              variant="command"
+              content={output.frontendEnvExample}
+            />
+          )}
           {output.backendCommand && (
             <CodeBlock
               label="Backend Setup Commands (Express + TS)"
@@ -115,12 +127,12 @@ export function LiveOutputPanel({
               content={output.backendCommand}
             />
           )}
-          {output.envExample && (
+          {output.backendEnvExample && (
             <CodeBlock
-              label=".env.example Template"
+              label="backend/.env.example"
               language="dotenv"
               variant="command"
-              content={output.envExample}
+              content={output.backendEnvExample}
             />
           )}
         </div>

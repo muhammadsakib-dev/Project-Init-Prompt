@@ -1,6 +1,7 @@
 import type { CustomizeSelections, GeneratedCustomizeOutput } from "@/types";
 import {
-  buildEnvExample,
+  buildBackendEnvExample,
+  buildFrontendEnvExample,
   describeStackLabels,
   hasBackend,
   hasPkg,
@@ -113,7 +114,8 @@ export function generateCustomizeOutput(
     stackBadges,
     frontendCommand: buildFrontendCommand(selections),
     backendCommand: buildBackendCommand(selections),
-    envExample: buildEnvExample(selections),
+    frontendEnvExample: buildFrontendEnvExample(selections),
+    backendEnvExample: buildBackendEnvExample(selections),
     initPrompt: buildCustomizeInitPrompt(selections, stackBadges),
     metaPrompt: buildCustomizeMetaPrompt(selections, stackBadges),
   };

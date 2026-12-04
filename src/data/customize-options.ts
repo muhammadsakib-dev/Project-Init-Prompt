@@ -9,13 +9,13 @@ import type {
 } from "@/types";
 
 export const DEFAULT_CUSTOMIZE_SELECTIONS: CustomizeSelections = {
-  projectName: "my-landing-page",
-  backend: "none",
-  uiLibrary: "daisyui",
-  database: "none",
+  projectName: "my-fullstack-app",
+  backend: "express-ts",
+  uiLibrary: "shadcn",
+  database: "mongodb-mongoose",
   auth: "none",
   payments: [],
-  fileStructure: "feature-based",
+  fileStructure: "fullstack-split",
   maxFileLines: 300,
   cleanCodeRules: [
     "zero-dead-code",
@@ -23,7 +23,14 @@ export const DEFAULT_CUSTOMIZE_SELECTIONS: CustomizeSelections = {
     "library-priority",
     "no-auto-git-build",
   ],
-  packages: ["lucide", "motion"],
+  packages: [
+    "lucide",
+    "motion",
+    "rhf-zod",
+    "tanstack-query",
+    "cloudinary",
+    "backend-security",
+  ],
 };
 
 export const BACKEND_OPTIONS: {
@@ -49,14 +56,14 @@ export const UI_LIBRARY_OPTIONS: {
   command: string;
 }[] = [
   {
-    value: "daisyui",
-    label: "daisyUI",
-    command: "pnpm add -D daisyui@latest",
-  },
-  {
     value: "shadcn",
     label: "shadcn/ui",
     command: "pnpm dlx shadcn@latest init",
+  },
+  {
+    value: "daisyui",
+    label: "daisyUI",
+    command: "pnpm add -D daisyui@latest",
   },
 ];
 

@@ -10,70 +10,15 @@ export interface CustomizePreset {
 
 export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
   {
-    id: "static-landing",
-    order: "01",
-    label: "Static / Landing Page",
-    whenToUse:
-      "Portfolios, agency websites, or product launch pages without backend or auth.",
-    selections: {
-      projectName: "my-landing-page",
-      backend: "none",
-      uiLibrary: "daisyui",
-      database: "none",
-      auth: "none",
-      payments: [],
-      fileStructure: "feature-based",
-      maxFileLines: 300,
-      cleanCodeRules: [
-        "zero-dead-code",
-        "strict-no-any",
-        "library-priority",
-        "no-auto-git-build",
-      ],
-      packages: ["lucide", "motion"],
-    },
-  },
-  {
-    id: "local-dashboard",
-    order: "02",
-    label: "Local Dashboard",
-    whenToUse:
-      "Client-side tools, LocalStorage trackers, or public-API analytics dashboards.",
-    selections: {
-      projectName: "my-local-dashboard",
-      backend: "none",
-      uiLibrary: "daisyui",
-      database: "none",
-      auth: "none",
-      payments: [],
-      fileStructure: "feature-based",
-      maxFileLines: 300,
-      cleanCodeRules: [
-        "zero-dead-code",
-        "strict-no-any",
-        "library-priority",
-        "no-auto-git-build",
-      ],
-      packages: [
-        "lucide",
-        "motion",
-        "recharts",
-        "rhf-zod",
-        "zustand",
-        "tanstack-query",
-      ],
-    },
-  },
-  {
     id: "fullstack-no-auth",
-    order: "03",
+    order: "01",
     label: "Full-Stack (No Auth)",
     whenToUse:
       "Frontend + Express + MongoDB for public directories, polls, or open portals.",
     selections: {
       projectName: "my-fullstack-app",
       backend: "express-ts",
-      uiLibrary: "daisyui",
+      uiLibrary: "shadcn",
       database: "mongodb-mongoose",
       auth: "none",
       payments: [],
@@ -96,8 +41,39 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
     },
   },
   {
+    id: "local-dashboard",
+    order: "02",
+    label: "Local Dashboard",
+    whenToUse:
+      "Client-side tools, LocalStorage trackers, or public-API analytics dashboards.",
+    selections: {
+      projectName: "my-local-dashboard",
+      backend: "none",
+      uiLibrary: "shadcn",
+      database: "none",
+      auth: "none",
+      payments: [],
+      fileStructure: "feature-based",
+      maxFileLines: 300,
+      cleanCodeRules: [
+        "zero-dead-code",
+        "strict-no-any",
+        "library-priority",
+        "no-auto-git-build",
+      ],
+      packages: [
+        "lucide",
+        "motion",
+        "recharts",
+        "rhf-zod",
+        "zustand",
+        "tanstack-query",
+      ],
+    },
+  },
+  {
     id: "fullstack-auth",
-    order: "04",
+    order: "03",
     label: "Full-Stack + Auth",
     whenToUse:
       "SaaS, CRM, or admin panels with Better Auth, JWT, MongoDB, and email.",
@@ -131,7 +107,7 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
   },
   {
     id: "ecommerce-saas",
-    order: "05",
+    order: "04",
     label: "E-Commerce / Paid SaaS",
     whenToUse:
       "Full stack with auth, dashboards, and SSLCommerz + Stripe payments.",
@@ -161,6 +137,30 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
         "resend",
         "backend-security",
       ],
+    },
+  },
+  {
+    id: "static-landing",
+    order: "05",
+    label: "Static / Landing Page",
+    whenToUse:
+      "Portfolios, agency websites, or product launch pages without backend or auth.",
+    selections: {
+      projectName: "my-landing-page",
+      backend: "none",
+      uiLibrary: "shadcn",
+      database: "none",
+      auth: "none",
+      payments: [],
+      fileStructure: "feature-based",
+      maxFileLines: 300,
+      cleanCodeRules: [
+        "zero-dead-code",
+        "strict-no-any",
+        "library-priority",
+        "no-auto-git-build",
+      ],
+      packages: ["lucide", "motion"],
     },
   },
 ];

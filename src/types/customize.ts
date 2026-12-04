@@ -67,7 +67,8 @@ export interface GeneratedCustomizeOutput {
   stackBadges: string[];
   frontendCommand: string;
   backendCommand: string | null;
-  envExample: string | null;
+  frontendEnvExample: string | null;
+  backendEnvExample: string | null;
   initPrompt: string;
   metaPrompt: string;
 }
