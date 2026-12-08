@@ -2,9 +2,16 @@
 
 import { Check } from "lucide-react";
 import { SectionCard } from "@/components";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   AUTH_OPTIONS,
   DATABASE_OPTIONS,
+  DEPLOY_TARGET_OPTIONS,
   PACKAGE_OPTIONS,
   PAYMENT_OPTIONS,
 } from "@/data/customize-options";
@@ -13,10 +20,12 @@ import {
   FILE_STRUCTURE_OPTIONS,
   MAX_LINES_OPTIONS,
 } from "@/data/customize-quality-options";
+import { describeDbLabel } from "@/lib/customize-helpers";
 import type {
   CustomAuthOption,
   CustomCleanCodeRuleId,
   CustomDatabaseOption,
+  CustomDeployTarget,
   CustomFileStructureOption,
   CustomizeSelections,
   CustomMaxLinesOption,
@@ -37,6 +46,7 @@ interface BackendQualityControlsProps {
   onTogglePackage: (id: CustomPackageId, requiresBackend: boolean) => void;
   onStructureChange: (structure: CustomFileStructureOption) => void;
   onMaxLinesChange: (maxLines: CustomMaxLinesOption) => void;
+  onDeployTargetChange: (target: CustomDeployTarget) => void;
   onToggleCleanRule: (rule: CustomCleanCodeRuleId) => void;
   onToggleAllCleanRules: () => void;
 }
@@ -49,6 +59,7 @@ export function BackendQualityControls({
   onTogglePackage,
   onStructureChange,
   onMaxLinesChange,
+  onDeployTargetChange,
   onToggleCleanRule,
   onToggleAllCleanRules,
 }: BackendQualityControlsProps) {
@@ -73,17 +84,18 @@ export function BackendQualityControls({
   const cleanItems = CLEAN_CODE_RULE_OPTIONS.map((r) => ({
     id: r.id,
     label: r.label,
-    description: r.promptRule,
+    description: r.shortHint,
   }));
 
   const allRulesSelected =
     selections.cleanCodeRules.length === CLEAN_CODE_RULE_OPTIONS.length;
 
+  const dbLabel = describeDbLabel(selections) ?? "No DB";
   const backendSummary =
     selections.backend === "none"
-      ? "Disabled (selecting an item enables Express.js)"
+      ? "Optional · auto-enables backend"
       : [
-          selections.database === "mongodb-mongoose" ? "MongoDB" : "No DB",
+          dbLabel,
           selections.auth === "better-auth" ? "Better Auth" : "No Auth",
           selections.payments.length > 0
             ? `${selections.payments.length} payment`
@@ -92,20 +104,23 @@ export function BackendQualityControls({
           .filter(Boolean)
           .join(" · ");
 
-  const qualitySummary = `${selections.maxFileLines}L max · ${selections.cleanCodeRules.length}/${CLEAN_CODE_RULE_OPTIONS.length} rules`;
+  const lockedToFullStack = selections.backend === "express-ts";
+  const effectiveStructureValue = lockedToFullStack
+    ? "fullstack-split"
+    : selections.fileStructure;
+  const effectiveStructure =
+    effectiveStructureValue === "fullstack-split"
+      ? "Full-Stack Split"
+      : "Feature Pattern";
+  const qualitySummary = `${effectiveStructure} · ${selections.maxFileLines}L · ${selections.deployTarget === "docker-vps" ? "Docker" : "Vercel"}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SectionCard
         headingId="ctrl-backend-heading"
-        title="3. Database, Auth, Services & Payments"
+        title="3. Data, Auth & Services"
         summary={backendSummary}
       >
-        <p className="text-xs text-ph-muted">
-          Selecting any backend-dependent option automatically enables the
-          Express.js backend.
-        </p>
-
         <ChoiceOptionGrid
           legend="Database"
           options={DATABASE_OPTIONS}
@@ -123,8 +138,8 @@ export function BackendQualityControls({
         />
 
         <div className="space-y-2">
-          <p className="text-sm font-medium text-ph-text">
-            Media, Email &amp; Security
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Services &amp; Security
           </p>
           <PackageToggleGrid
             items={serviceItems}
@@ -135,8 +150,8 @@ export function BackendQualityControls({
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium text-ph-text">
-            Payment Gateways (Pick one or both)
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Payments
           </p>
           <PackageToggleGrid
             items={paymentItems}
@@ -149,73 +164,87 @@ export function BackendQualityControls({
 
       <SectionCard
         headingId="ctrl-quality-heading"
-        title="4. File Structure & Clean Code Rules"
-        badge="Biome"
+        title="4. Structure, Deploy & Rules"
         summary={qualitySummary}
+        defaultOpen={false}
       >
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ph-text">
-            Folder architecture
+          <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Folder Architecture
           </legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {FILE_STRUCTURE_OPTIONS.map((option) => {
-              const selected =
-                (selections.backend === "express-ts"
-                  ? "fullstack-split"
-                  : selections.fileStructure) === option.value;
+              const selected = effectiveStructureValue === option.value;
+              const disabled =
+                lockedToFullStack && option.value === "feature-based";
               return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onStructureChange(option.value)}
-                  className={`min-h-[44px] rounded-lg border p-3 text-left transition-colors duration-150 ${
-                    selected
-                      ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/20"
-                      : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
-                  }`}
-                >
-                  <span className="flex items-center justify-between gap-2 text-sm font-semibold text-ph-text">
-                    <span>{option.label}</span>
-                    {selected && (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ph-primary text-ph-on-primary">
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-1 block truncate font-mono text-[11px] text-ph-muted">
-                    {option.tree}
-                  </span>
-                  <span className="mt-1 block text-xs text-ph-muted">
-                    {option.hint}
-                  </span>
-                </button>
+                <Tooltip key={option.value}>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={selected}
+                        onClick={() => onStructureChange(option.value)}
+                        className={`min-h-[44px] rounded-xl border px-3 py-2.5 text-left transition-colors duration-150 ${
+                          disabled
+                            ? "cursor-not-allowed border-border/50 bg-muted/40 opacity-55"
+                            : selected
+                              ? "border-primary bg-accent/75"
+                              : "border-border/80 bg-card/65 hover:border-ph-border-strong hover:bg-muted/60"
+                        }`}
+                      />
+                    }
+                  >
+                    <span className="flex items-center justify-between gap-2 text-sm font-medium text-foreground">
+                      <span>{option.label}</span>
+                      {selected && (
+                        <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="size-2.5" aria-hidden="true" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      {disabled ? "Frontend-only option" : option.hint}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="max-w-sm font-mono">
+                    {disabled
+                      ? "Express backend uses Full-Stack Split."
+                      : option.tree}
+                  </TooltipContent>
+                </Tooltip>
               );
             })}
           </div>
         </fieldset>
 
+        <ChoiceOptionGrid
+          legend="Deploy Target"
+          options={DEPLOY_TARGET_OPTIONS}
+          selectedValue={selections.deployTarget}
+          onSelect={(value) => onDeployTargetChange(value)}
+        />
+
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ph-text">
-            Max lines per file
+          <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Max Lines Per File
           </legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {MAX_LINES_OPTIONS.map((option) => {
               const selected = selections.maxFileLines === option.value;
               return (
-                <button
+                <Button
                   key={option.value}
                   type="button"
+                  variant={selected ? "default" : "outline"}
+                  size="lg"
                   aria-pressed={selected}
                   onClick={() => onMaxLinesChange(option.value)}
-                  className={`min-h-[44px] rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150 ${
-                    selected
-                      ? "border-ph-primary bg-ph-primary text-ph-on-primary"
-                      : "border-ph-border bg-ph-bg text-ph-text hover:border-ph-border-strong hover:bg-ph-subtle"
-                  }`}
+                  className="text-xs"
                 >
                   {option.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -223,14 +252,18 @@ export function BackendQualityControls({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium text-ph-text">Clean Code Rules</p>
-            <button
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Clean Code Rules
+            </p>
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={onToggleAllCleanRules}
-              className="rounded-md border border-ph-accent-border/40 bg-ph-accent-soft px-2.5 py-0.5 text-xs font-medium text-ph-accent-text transition-colors duration-150 hover:border-ph-primary"
+              className="text-xs text-accent-foreground hover:bg-accent"
             >
               {allRulesSelected ? "Clear all" : "Select all"}
-            </button>
+            </Button>
           </div>
           <PackageToggleGrid
             items={cleanItems}

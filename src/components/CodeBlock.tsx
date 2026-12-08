@@ -9,14 +9,16 @@ import {
   Download,
 } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getCopyUiMeta, useCopyAction } from "@/lib/clipboard";
 
 const LANG_BADGE_CLASS: Record<string, string> = {
-  bash: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
-  powershell: "border-sky-500/30 bg-sky-500/15 text-sky-300",
-  dotenv: "border-amber-500/30 bg-amber-500/15 text-amber-300",
-  markdown: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
-  tree: "border-cyan-500/30 bg-cyan-500/15 text-cyan-300",
+  bash: "border-ph-accent-border/45 bg-accent text-accent-foreground",
+  powershell: "border-ph-accent-border/45 bg-accent text-accent-foreground",
+  dotenv: "border-ph-warning-border/50 bg-ph-warning-soft text-ph-warning-text",
+  markdown: "border-border bg-card text-muted-foreground",
+  tree: "border-border bg-card text-muted-foreground",
 };
 
 interface CodeBlockProps {
@@ -47,8 +49,7 @@ export function CodeBlock({
 
   const { buttonText, announcement } = getCopyUiMeta(copyState);
   const langStyle =
-    LANG_BADGE_CLASS[language] ??
-    "border-ph-code-border bg-ph-code-bg text-ph-code-muted";
+    LANG_BADGE_CLASS[language] ?? "border-border bg-card text-muted-foreground";
 
   const handleDownload = () => {
     if (!downloadName) return;
@@ -64,63 +65,60 @@ export function CodeBlock({
   };
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-ph-code-border bg-ph-code-bg text-ph-code-text shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ph-code-border bg-ph-code-surface px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className="hidden items-center gap-1.5 sm:flex"
-            aria-hidden="true"
-          >
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-          </span>
-          <span className="truncate text-sm font-medium text-ph-code-text">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-ph-code-border bg-ph-code-bg text-ph-code-text">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ph-code-border bg-ph-code-surface px-3.5 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-mono text-xs font-medium text-ph-code-text">
             {label}
           </span>
-          <span
-            className={`shrink-0 rounded border px-2 py-0.5 font-mono text-xs tabular-nums ${langStyle}`}
+          <Badge
+            variant="outline"
+            className={`shrink-0 rounded-md px-1.5 font-mono text-[11px] tabular-nums ${langStyle}`}
           >
             {language} · {lineCount}L
-          </span>
+          </Badge>
         </div>
 
         <div className="flex items-center gap-1.5">
           {downloadName && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleDownload}
               aria-label={`Download ${downloadName}`}
               title={`Download ${downloadName}`}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-ph-code-border bg-ph-code-bg px-2.5 text-xs font-medium text-ph-code-muted transition-colors duration-150 hover:border-indigo-400 hover:text-ph-code-text"
+              className="h-8 bg-card/85 px-2.5 text-xs text-ph-code-muted hover:text-ph-code-text"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <Download className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Save</span>
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
             type="button"
+            variant={copyState === "copied" ? "default" : "outline"}
+            size="sm"
             onClick={triggerCopy}
-            className={`inline-flex min-h-[40px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ${
+            className={`h-8 px-2.5 text-xs ${
               copyState === "copied"
-                ? "border-emerald-500 bg-emerald-600 text-white"
+                ? "border-ph-success bg-ph-success text-white hover:bg-ph-success"
                 : copyState === "failed"
-                  ? "border-rose-500 bg-rose-950 text-rose-200"
-                  : "border-ph-code-border bg-ph-code-bg text-ph-code-text hover:border-indigo-400 hover:bg-indigo-600/20"
+                  ? "border-destructive bg-destructive/10 text-destructive"
+                  : "bg-card/90 text-ph-code-text hover:border-primary hover:bg-accent hover:text-accent-foreground"
             }`}
           >
             {copyState === "copied" ? (
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <Check className="size-3.5" aria-hidden="true" />
             ) : copyState === "failed" ? (
-              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+              <AlertCircle className="size-3.5" aria-hidden="true" />
             ) : (
-              <Copy className="h-4 w-4" aria-hidden="true" />
+              <Copy className="size-3.5" aria-hidden="true" />
             )}
             <span>
               {copyState === "idle" && copyLabel ? copyLabel : buttonText}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -130,11 +128,11 @@ export function CodeBlock({
 
       <div className="relative min-w-0">
         <pre
-          className={`p-4 font-mono text-sm leading-6 text-ph-code-text ${
+          className={`p-3.5 font-mono text-[13px] leading-6 text-ph-code-text ${
             variant === "prompt"
               ? "whitespace-pre-wrap break-words"
               : "overflow-x-auto whitespace-pre"
-          } ${isLongPrompt && !isExpanded ? "max-h-[360px] overflow-hidden" : ""}`}
+          } ${isLongPrompt && !isExpanded ? "max-h-[340px] overflow-hidden" : ""}`}
         >
           <code>{content}</code>
         </pre>
@@ -142,31 +140,33 @@ export function CodeBlock({
         {isLongPrompt && !isExpanded && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ph-code-bg to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-ph-code-bg to-transparent"
           />
         )}
       </div>
 
       {isLongPrompt && (
-        <div className="border-t border-ph-code-border bg-ph-code-surface px-4 py-1.5">
-          <button
+        <div className="border-t border-ph-code-border bg-ph-code-surface px-3.5 py-1">
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setIsExpanded((prev) => !prev)}
             aria-expanded={isExpanded}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-indigo-300 transition-colors duration-150 hover:text-indigo-200"
+            className="h-8 gap-1.5 px-2 text-xs text-accent-foreground hover:bg-accent/60"
           >
             {isExpanded ? (
               <>
-                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                <ChevronUp className="size-3.5" aria-hidden="true" />
                 <span>Collapse prompt</span>
               </>
             ) : (
               <>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                <ChevronDown className="size-3.5" aria-hidden="true" />
                 <span>Show full prompt</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
       )}
     </div>

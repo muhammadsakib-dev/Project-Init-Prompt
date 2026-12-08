@@ -14,7 +14,7 @@ Frontend-only static personal reference site for AI prompts and setup commands a
 
 ### Stack
 
-- Next.js (App Router), TypeScript (`strict`), Tailwind CSS v4, daisyUI v5, `lucide-react`, Biome, `pnpm`
+- Next.js (App Router), TypeScript (`strict`), Tailwind CSS v4, shadcn/ui, `lucide-react`, Biome, `pnpm`
 - Deploy target: Vercel
 
 ### Rules

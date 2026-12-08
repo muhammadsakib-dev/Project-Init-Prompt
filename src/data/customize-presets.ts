@@ -4,18 +4,28 @@ export interface CustomizePreset {
   id: string;
   order: string;
   label: string;
+  summary: string;
   whenToUse: string;
   selections: CustomizeSelections;
 }
+
+const SHARED_CONTEXT = {
+  packageManager: "pnpm" as const,
+  deployTarget: "vercel" as const,
+  appPurpose: "",
+  coreModules: "",
+};
 
 export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
   {
     id: "fullstack-no-auth",
     order: "01",
-    label: "Full-Stack (No Auth)",
+    label: "Full-Stack",
+    summary: "Express · MongoDB",
     whenToUse:
       "Frontend + Express + MongoDB for public directories, polls, or open portals.",
     selections: {
+      ...SHARED_CONTEXT,
       projectName: "my-fullstack-app",
       backend: "express-ts",
       uiLibrary: "shadcn",
@@ -44,9 +54,11 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
     id: "local-dashboard",
     order: "02",
     label: "Local Dashboard",
+    summary: "Charts · Local State",
     whenToUse:
       "Client-side tools, LocalStorage trackers, or public-API analytics dashboards.",
     selections: {
+      ...SHARED_CONTEXT,
       projectName: "my-local-dashboard",
       backend: "none",
       uiLibrary: "shadcn",
@@ -75,9 +87,11 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
     id: "fullstack-auth",
     order: "03",
     label: "Full-Stack + Auth",
+    summary: "Express · Better Auth",
     whenToUse:
       "SaaS, CRM, or admin panels with Better Auth, JWT, MongoDB, and email.",
     selections: {
+      ...SHARED_CONTEXT,
       projectName: "my-saas-app",
       backend: "express-ts",
       uiLibrary: "shadcn",
@@ -108,10 +122,12 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
   {
     id: "ecommerce-saas",
     order: "04",
-    label: "E-Commerce / Paid SaaS",
+    label: "E-Commerce / SaaS",
+    summary: "Auth · Stripe · SSLCommerz",
     whenToUse:
       "Full stack with auth, dashboards, and SSLCommerz + Stripe payments.",
     selections: {
+      ...SHARED_CONTEXT,
       projectName: "my-ecommerce-saas",
       backend: "express-ts",
       uiLibrary: "shadcn",
@@ -142,10 +158,12 @@ export const CUSTOMIZE_PRESETS: CustomizePreset[] = [
   {
     id: "static-landing",
     order: "05",
-    label: "Static / Landing Page",
+    label: "Static / Landing",
+    summary: "Next.js · Motion",
     whenToUse:
       "Portfolios, agency websites, or product launch pages without backend or auth.",
     selections: {
+      ...SHARED_CONTEXT,
       projectName: "my-landing-page",
       backend: "none",
       uiLibrary: "shadcn",

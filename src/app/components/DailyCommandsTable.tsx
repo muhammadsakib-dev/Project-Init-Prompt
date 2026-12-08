@@ -1,164 +1,212 @@
 "use client";
 
-import { AlertCircle, Check, Copy, Search, X } from "lucide-react";
+import { Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { getCopyUiMeta, useCopyAction } from "@/lib/clipboard";
-import type { DailyCommandsData } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useStoredState } from "@/lib/storage";
+import type {
+  CustomPackageManager,
+  DailyCommandRow,
+  DailyCommandsData,
+} from "@/types";
+import {
+  adaptCommandPm,
+  CommandWithCopy,
+  DailySnippetDialog,
+} from "./DailySnippetDialog";
 
-function InlineCopyButton({ text }: { text: string }) {
-  const { copyState, triggerCopy } = useCopyAction(text);
-  const { buttonText, announcement } = getCopyUiMeta(copyState);
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={triggerCopy}
-        aria-label={`Copy ${text}`}
-        className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ${
-          copyState === "copied"
-            ? "border-ph-success bg-ph-success text-white"
-            : copyState === "failed"
-              ? "border-ph-danger bg-ph-danger-soft text-ph-danger-text"
-              : "border-ph-border bg-ph-surface text-ph-text hover:border-ph-primary hover:bg-ph-accent-soft hover:text-ph-accent-text"
-        }`}
-      >
-        {copyState === "copied" ? (
-          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : copyState === "failed" ? (
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : (
-          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-        )}
-        <span>{buttonText}</span>
-      </button>
-      <span className="sr-only" aria-live="polite">
-        {announcement ? `${text}: ${announcement}` : ""}
-      </span>
-    </>
-  );
-}
-
-function CommandWithCopy({ command }: { command: string }) {
-  return (
-    <div className="flex min-w-0 items-center justify-between gap-2">
-      <div className="min-w-0 flex-1 overflow-x-auto rounded-md border border-ph-code-border bg-ph-code-bg px-2.5 py-1.5">
-        <code className="whitespace-pre font-mono text-xs text-ph-code-text">
-          {command}
-        </code>
-      </div>
-      <InlineCopyButton text={command} />
-    </div>
-  );
-}
+const CUSTOM_SNIPPETS_KEY = "prompt-hub-custom-daily-v1";
+const INITIAL_SNIPPETS: { items: DailyCommandRow[] } = { items: [] };
 
 interface DailyCommandsTableProps {
   commands: DailyCommandsData;
+  packageManager: CustomPackageManager;
 }
 
-export function DailyCommandsTable({ commands }: DailyCommandsTableProps) {
+export function DailyCommandsTable({
+  commands,
+  packageManager,
+}: DailyCommandsTableProps) {
   const [query, setQuery] = useState("");
+  const [customStore, setCustomStore] = useStoredState<{
+    items: DailyCommandRow[];
+  }>(CUSTOM_SNIPPETS_KEY, INITIAL_SNIPPETS);
+
   const normalizedQuery = query.trim().toLowerCase();
 
+  const mergedRows = useMemo(() => {
+    const builtIn = commands.rows.map((row) => ({
+      ...row,
+      frontendCommand: adaptCommandPm(row.frontendCommand, packageManager),
+      backendCommand: adaptCommandPm(row.backendCommand, packageManager),
+    }));
+    return [...builtIn, ...customStore.items];
+  }, [commands.rows, customStore.items, packageManager]);
+
   const filteredRows = useMemo(() => {
-    if (!normalizedQuery) return commands.rows;
-    return commands.rows.filter(
+    if (!normalizedQuery) return mergedRows;
+    return mergedRows.filter(
       (row) =>
         row.task.toLowerCase().includes(normalizedQuery) ||
         row.frontendCommand.toLowerCase().includes(normalizedQuery) ||
         row.backendCommand.toLowerCase().includes(normalizedQuery),
     );
-  }, [commands.rows, normalizedQuery]);
+  }, [mergedRows, normalizedQuery]);
+
+  const handleAddSnippet = (
+    task: string,
+    frontendCommand: string,
+    backendCommand: string,
+  ) => {
+    const item: DailyCommandRow = {
+      id: `custom-${Date.now()}`,
+      task,
+      frontendCommand,
+      backendCommand,
+      isCustom: true,
+    };
+    setCustomStore((prev) => ({ items: [...prev.items, item] }));
+  };
+
+  const handleDeleteSnippet = (id: string) => {
+    setCustomStore((prev) => ({
+      items: prev.items.filter((item) => item.id !== id),
+    }));
+  };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ph-muted">{commands.note}</p>
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <p className="text-xs text-muted-foreground">{commands.note}</p>
 
-        <div className="relative w-full sm:w-64">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ph-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter commands..."
-            aria-label="Filter daily commands"
-            className="h-10 w-full rounded-lg border border-ph-border bg-ph-bg pr-9 pl-9 text-sm text-ph-text placeholder:text-ph-muted focus:border-ph-primary"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear filter"
-              className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-ph-muted hover:text-ph-text"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative flex-1 sm:w-52">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Filter commands..."
+              aria-label="Filter daily commands"
+              className="h-9 bg-card/80 pr-8 pl-8 text-xs"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear filter"
+                className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <DailySnippetDialog onAdd={handleAddSnippet} />
         </div>
       </div>
 
       {filteredRows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-ph-border bg-ph-bg p-6 text-center text-sm text-ph-muted">
+        <div className="rounded-xl border border-dashed border-border bg-card/50 p-6 text-center text-xs text-muted-foreground">
           No commands matching{" "}
-          <span className="font-mono text-ph-accent-text">{query}</span>.
+          <span className="font-mono text-accent-foreground">{query}</span>.
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-xl border border-ph-border bg-ph-surface shadow-sm md:block">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-ph-border bg-ph-accent-soft/60 text-xs font-semibold text-ph-accent-text">
-                  <th className="px-4 py-3">Task</th>
-                  <th className="px-4 py-3">Frontend (Next.js)</th>
-                  <th className="px-4 py-3">Backend (Express + TS)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ph-border">
+          <div className="hidden overflow-hidden rounded-xl border border-border/80 bg-card/75 md:block">
+            <Table className="text-xs">
+              <TableHeader>
+                <TableRow className="bg-muted/70 hover:bg-muted/70">
+                  <TableHead className="h-9 px-3.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Task
+                  </TableHead>
+                  <TableHead className="h-9 px-3.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Frontend
+                  </TableHead>
+                  <TableHead className="h-9 px-3.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Backend
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredRows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="transition-colors duration-150 hover:bg-ph-subtle/50"
-                  >
-                    <td className="px-4 py-3 font-medium text-ph-text">
-                      {row.task}
-                    </td>
-                    <td className="px-4 py-3">
+                  <TableRow key={row.id} className="hover:bg-muted/40">
+                    <TableCell className="px-3.5 py-2.5 font-medium text-foreground">
+                      <div className="flex items-center gap-1.5">
+                        <span>{row.task}</span>
+                        {row.isCustom && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSnippet(row.id)}
+                            aria-label={`Delete ${row.task}`}
+                            className="rounded p-0.5 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="size-3" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5">
                       <CommandWithCopy command={row.frontendCommand} />
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell className="px-3.5 py-2.5">
                       <CommandWithCopy command={row.backendCommand} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
-          <ul className="space-y-3 md:hidden">
+          <ul className="space-y-2.5 md:hidden">
             {filteredRows.map((row) => (
-              <li
-                key={row.id}
-                className="min-w-0 space-y-3 overflow-hidden rounded-xl border border-ph-border bg-ph-surface p-4"
-              >
-                <p className="text-sm font-semibold text-ph-text">{row.task}</p>
-                <div className="space-y-2">
-                  <div>
-                    <p className="mb-1 text-xs font-medium text-ph-muted">
-                      Frontend (Next.js)
+              <li key={row.id}>
+                <Card size="sm" className="gap-2.5 bg-card/75 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">
+                      {row.task}
                     </p>
-                    <CommandWithCopy command={row.frontendCommand} />
+                    {row.isCustom && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => handleDeleteSnippet(row.id)}
+                        aria-label={`Delete ${row.task}`}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                      </Button>
+                    )}
                   </div>
-                  <div>
-                    <p className="mb-1 text-xs font-medium text-ph-muted">
-                      Backend (Express + TS)
-                    </p>
-                    <CommandWithCopy command={row.backendCommand} />
+                  <div className="space-y-2">
+                    <div>
+                      <p className="mb-1 text-[11px] font-medium text-muted-foreground">
+                        Frontend
+                      </p>
+                      <CommandWithCopy command={row.frontendCommand} />
+                    </div>
+                    <div>
+                      <p className="mb-1 text-[11px] font-medium text-muted-foreground">
+                        Backend
+                      </p>
+                      <CommandWithCopy command={row.backendCommand} />
+                    </div>
                   </div>
-                </div>
+                </Card>
               </li>
             ))}
           </ul>

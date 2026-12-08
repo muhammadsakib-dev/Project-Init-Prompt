@@ -1,6 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { useId } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export interface ToggleGridItem<T extends string = string> {
   id: T;
@@ -22,48 +24,48 @@ export function PackageToggleGrid<T extends string>({
   showBackendHint = false,
   onToggle,
 }: PackageToggleGridProps<T>) {
+  const baseId = useId();
+
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {items.map((item) => {
         const active = selectedIds.includes(item.id);
+        const checkboxId = `${baseId}-${item.id}`;
         return (
-          <button
+          <label
             key={item.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onToggle(item.id, Boolean(item.extra))}
-            className={`flex min-h-[44px] items-start gap-2.5 rounded-lg border p-3 text-left transition-colors duration-150 ${
+            htmlFor={checkboxId}
+            className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors duration-150 ${
               active
-                ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/20"
-                : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
+                ? "border-primary bg-accent/75"
+                : "border-border/80 bg-card/65 hover:border-ph-border-strong hover:bg-muted/60"
             }`}
           >
-            <span
-              aria-hidden="true"
-              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 ${
-                active
-                  ? "border-ph-primary bg-ph-primary text-ph-on-primary"
-                  : "border-ph-border-strong/50 bg-ph-surface"
-              }`}
-            >
-              {active && <Check className="h-3 w-3" />}
-            </span>
+            <Checkbox
+              id={checkboxId}
+              checked={active}
+              onCheckedChange={() => onToggle(item.id, Boolean(item.extra))}
+              className="mt-0.5"
+            />
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-1.5">
-                <span className="text-sm font-semibold text-ph-text">
+                <span className="text-sm font-medium text-foreground">
                   {item.label}
                 </span>
                 {showBackendHint && item.extra && !active && (
-                  <span className="rounded-md border border-ph-warning-border/50 bg-ph-warning-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-ph-warning-text">
-                    + Express
-                  </span>
+                  <Badge
+                    variant="outline"
+                    className="h-4 rounded px-1.5 font-mono text-[10px] border-ph-warning-border/50 bg-ph-warning-soft text-ph-warning-text"
+                  >
+                    +API
+                  </Badge>
                 )}
               </span>
-              <span className="block text-xs text-ph-muted">
+              <span className="block truncate text-xs text-muted-foreground">
                 {item.description}
               </span>
             </span>
-          </button>
+          </label>
         );
       })}
     </div>

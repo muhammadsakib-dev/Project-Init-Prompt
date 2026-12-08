@@ -2,6 +2,12 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const STORAGE_KEY = "prompt-hub-theme";
 const THEME_EVENT = "prompt-hub-theme-change";
@@ -9,6 +15,9 @@ const THEME_EVENT = "prompt-hub-theme-change";
 type ResolvedTheme = "prompt-light" | "prompt-dark";
 
 function readActiveTheme(): ResolvedTheme {
+  if (document.documentElement.classList.contains("dark")) {
+    return "prompt-dark";
+  }
   const attr = document.documentElement.getAttribute("data-theme");
   if (attr === "prompt-dark" || attr === "prompt-light") {
     return attr;
@@ -20,7 +29,13 @@ function readActiveTheme(): ResolvedTheme {
 
 function subscribeTheme(callback: () => void): () => void {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const handleMedia = () => callback();
+  const handleMedia = () => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved !== "prompt-light" && saved !== "prompt-dark") {
+      document.documentElement.classList.toggle("dark", media.matches);
+    }
+    callback();
+  };
   const handleStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY) callback();
   };
@@ -52,6 +67,7 @@ export function ThemeToggle() {
     const current = readActiveTheme();
     const next: ResolvedTheme =
       current === "prompt-dark" ? "prompt-light" : "prompt-dark";
+    document.documentElement.classList.toggle("dark", next === "prompt-dark");
     document.documentElement.setAttribute("data-theme", next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
@@ -66,24 +82,32 @@ export function ThemeToggle() {
     activeTheme === null
       ? "Toggle theme"
       : isDark
-        ? "Switch to light theme"
-        : "Switch to dark theme";
+        ? "Switch to light mode"
+        : "Switch to dark mode";
 
   return (
-    <button
-      type="button"
-      onClick={handleToggle}
-      aria-label={label}
-      title={label}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-ph-border bg-ph-surface text-ph-text transition-colors duration-150 hover:border-ph-border-strong hover:bg-ph-subtle"
-    >
-      {activeTheme === null ? (
-        <Sun className="h-5 w-5 opacity-0" aria-hidden="true" />
-      ) : isDark ? (
-        <Sun className="h-5 w-5" aria-hidden="true" />
-      ) : (
-        <Moon className="h-5 w-5" aria-hidden="true" />
-      )}
-    </button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-lg"
+            onClick={handleToggle}
+            aria-label={label}
+            className="bg-ph-glass backdrop-blur-sm"
+          />
+        }
+      >
+        {activeTheme === null ? (
+          <Sun className="size-4 opacity-0" aria-hidden="true" />
+        ) : isDark ? (
+          <Sun className="size-4" aria-hidden="true" />
+        ) : (
+          <Moon className="size-4" aria-hidden="true" />
+        )}
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{label}</TooltipContent>
+    </Tooltip>
   );
 }

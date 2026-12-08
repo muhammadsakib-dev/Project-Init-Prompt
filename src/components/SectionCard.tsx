@@ -2,12 +2,24 @@
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Separator } from "@/components/ui/separator";
 
 interface SectionCardProps {
   headingId: string;
   title: string;
   summary: string;
-  badge?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }
@@ -16,65 +28,49 @@ export function SectionCard({
   headingId,
   title,
   summary,
-  badge,
   defaultOpen = true,
   children,
 }: SectionCardProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-xl border border-ph-border bg-ph-surface shadow-sm transition-colors duration-150 hover:border-ph-accent-border/50"
-    >
-      <div className="flex items-start justify-between gap-3 p-5">
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen((prev) => !prev)}
-          className="flex min-h-[36px] min-w-0 flex-1 items-start justify-between gap-3 text-left"
-        >
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2
+    <Card className="gap-0 bg-ph-glass py-0 backdrop-blur-sm">
+      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+        <CollapsibleTrigger className="w-full text-left transition-colors duration-150 hover:bg-muted/35">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 px-4 py-3.5">
+            <div className="min-w-0 space-y-0.5">
+              <CardTitle
                 id={headingId}
-                className="text-[18px] font-semibold text-ph-text"
+                className="text-[15px] font-semibold tracking-tight"
               >
                 {title}
-              </h2>
-              {badge && (
-                <span className="rounded-full border border-ph-accent-border/40 bg-ph-accent-soft px-2.5 py-0.5 font-mono text-xs font-medium text-ph-accent-text">
-                  {badge}
-                </span>
-              )}
+              </CardTitle>
+              <CardDescription className="truncate font-mono text-xs">
+                {summary}
+              </CardDescription>
             </div>
-            <p className="truncate font-mono text-xs text-ph-muted">
-              {summary}
-            </p>
-          </div>
+            <span
+              aria-hidden="true"
+              className={`flex size-7 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
+                isOpen
+                  ? "border-ph-accent-border/45 bg-accent text-accent-foreground"
+                  : "border-border bg-card text-muted-foreground"
+              }`}
+            >
+              {isOpen ? (
+                <ChevronUp className="size-3.5" />
+              ) : (
+                <ChevronDown className="size-3.5" />
+              )}
+            </span>
+          </CardHeader>
+        </CollapsibleTrigger>
 
-          <span
-            aria-hidden="true"
-            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
-              isOpen
-                ? "border-ph-accent-border/40 bg-ph-accent-soft text-ph-accent-text"
-                : "border-ph-border bg-ph-bg text-ph-muted"
-            }`}
-          >
-            {isOpen ? (
-              <ChevronUp className="h-4 w-4" />
-            ) : (
-              <ChevronDown className="h-4 w-4" />
-            )}
-          </span>
-        </button>
-      </div>
-
-      {isOpen && (
-        <div className="space-y-4 border-t border-ph-border p-5">
-          {children}
-        </div>
-      )}
-    </section>
+        <CollapsibleContent>
+          <Separator className="opacity-70" />
+          <CardContent className="space-y-4 px-4 py-4">{children}</CardContent>
+        </CollapsibleContent>
+      </Collapsible>
+    </Card>
   );
 }

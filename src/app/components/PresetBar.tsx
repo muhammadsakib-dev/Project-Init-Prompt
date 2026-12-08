@@ -1,123 +1,260 @@
 "use client";
 
-import { Check, RotateCcw, Zap } from "lucide-react";
+import { BookmarkPlus, Check, RotateCcw, Share2, X } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   CUSTOMIZE_PRESETS,
   findMatchingPresetId,
 } from "@/data/customize-presets";
-import type { CustomizeSelections } from "@/types";
-
-const PRESET_ORDER_COLORS: Record<string, string> = {
-  "01": "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300",
-  "02": "border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-300",
-  "03": "border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-300",
-  "04": "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300",
-  "05": "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-};
+import { useCopyAction } from "@/lib/clipboard";
+import { encodeStackSearchParams } from "@/lib/stack-url";
+import type { CustomizeSelections, SavedCustomPreset } from "@/types";
 
 interface PresetBarProps {
   selections: CustomizeSelections;
+  savedPresets: SavedCustomPreset[];
   onApplyPreset: (presetSelections: CustomizeSelections) => void;
+  onSaveCustomPreset: (label: string) => void;
+  onDeleteCustomPreset: (id: string) => void;
   onReset: () => void;
 }
 
 export function PresetBar({
   selections,
+  savedPresets,
   onApplyPreset,
+  onSaveCustomPreset,
+  onDeleteCustomPreset,
   onReset,
 }: PresetBarProps) {
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [presetTitle, setPresetTitle] = useState("");
   const activePresetId = findMatchingPresetId(selections);
   const activePreset = CUSTOMIZE_PRESETS.find((p) => p.id === activePresetId);
 
+  const shareUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}${window.location.pathname}?${encodeStackSearchParams(selections)}`
+      : `?${encodeStackSearchParams(selections)}`;
+  const { copyState: shareState, triggerCopy: copyShareUrl } =
+    useCopyAction(shareUrl);
+
+  const handleSaveSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const cleaned = presetTitle.trim();
+    if (!cleaned) return;
+    onSaveCustomPreset(cleaned);
+    setPresetTitle("");
+    setSaveOpen(false);
+  };
+
   return (
-    <section
+    <Card
       id="instant-templates"
-      aria-labelledby="instant-templates-heading"
-      className="space-y-3 rounded-xl border border-ph-border bg-ph-surface p-5 shadow-sm"
+      size="sm"
+      className="gap-3 bg-ph-glass p-4 backdrop-blur-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ph-accent-soft text-ph-primary">
-            <Zap className="h-4 w-4" aria-hidden="true" />
-          </span>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 p-0">
+        <div className="flex items-center gap-2.5">
           <h2
             id="instant-templates-heading"
-            className="text-base font-semibold text-ph-text"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
-            Instant Templates (1-Click Setup)
+            Templates
           </h2>
-          <span
-            className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${
+          <Badge
+            variant="outline"
+            className={`font-mono text-[11px] font-medium ${
               activePreset
-                ? "border-ph-accent-border/40 bg-ph-accent-soft text-ph-accent-text"
+                ? "border-ph-accent-border/45 bg-accent text-accent-foreground"
                 : "border-ph-warning-border/50 bg-ph-warning-soft text-ph-warning-text"
             }`}
           >
-            {activePreset ? `Active: ${activePreset.label}` : "Custom Stack"}
-          </span>
+            {activePreset ? activePreset.label : "Custom Stack"}
+          </Badge>
         </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ph-border bg-ph-bg px-3 text-xs font-medium text-ph-text transition-colors duration-150 hover:border-ph-border-strong hover:bg-ph-subtle"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Reset</span>
-        </button>
-      </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={copyShareUrl}
+            className={`h-8 text-xs ${
+              shareState === "copied"
+                ? "border-ph-success bg-ph-success text-white hover:bg-ph-success"
+                : "bg-card/80 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {shareState === "copied" ? (
+              <Check className="size-3" aria-hidden="true" />
+            ) : (
+              <Share2 className="size-3" aria-hidden="true" />
+            )}
+            <span>{shareState === "copied" ? "Link Copied" : "Share"}</span>
+          </Button>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-        {CUSTOMIZE_PRESETS.map((preset) => {
-          const active = activePresetId === preset.id;
-          const orderTone =
-            PRESET_ORDER_COLORS[preset.order] ??
-            "border-ph-border bg-ph-surface text-ph-muted";
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() =>
-                onApplyPreset({
-                  ...preset.selections,
-                  uiLibrary: selections.uiLibrary,
-                })
+          <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
+            <DialogTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 bg-card/80 text-xs text-muted-foreground hover:text-foreground"
+                />
               }
-              className={`flex min-h-[44px] flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-colors duration-150 ${
-                active
-                  ? "border-ph-primary bg-ph-accent-soft ring-1 ring-ph-primary/25"
-                  : "border-ph-border bg-ph-bg hover:border-ph-border-strong hover:bg-ph-subtle"
-              }`}
             >
-              <div className="flex w-full items-center justify-between gap-2">
-                <span
-                  className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
-                    active
-                      ? "border-ph-primary bg-ph-primary text-ph-on-primary"
-                      : orderTone
-                  }`}
+              <BookmarkPlus className="size-3" aria-hidden="true" />
+              <span>Save</span>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Save Custom Preset</DialogTitle>
+                <DialogDescription>
+                  Save your current stack configuration locally for 1-click
+                  reuse.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSaveSubmit} className="space-y-4">
+                <Input
+                  type="text"
+                  value={presetTitle}
+                  onChange={(event) => setPresetTitle(event.target.value)}
+                  placeholder="e.g. Agency SaaS + Drizzle"
+                  aria-label="Custom preset name"
+                  maxLength={40}
+                  autoFocus
+                />
+                <DialogFooter>
+                  <Button type="submit" disabled={!presetTitle.trim()}>
+                    Save Preset
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onReset}
+            className="h-8 bg-card/80 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Reset</span>
+          </Button>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-2.5 p-0">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {CUSTOMIZE_PRESETS.map((preset) => {
+            const active = activePresetId === preset.id;
+            return (
+              <Tooltip key={preset.id}>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        onApplyPreset({
+                          ...preset.selections,
+                          uiLibrary: selections.uiLibrary,
+                          packageManager: selections.packageManager,
+                        })
+                      }
+                      className={`flex min-h-[44px] flex-col justify-between gap-1.5 rounded-xl border px-3 py-2.5 text-left transition-colors duration-150 ${
+                        active
+                          ? "border-primary bg-accent/85"
+                          : "border-border/80 bg-card/65 hover:border-ph-border-strong hover:bg-muted/70"
+                      }`}
+                    />
+                  }
                 >
-                  {preset.order}
-                </span>
-                {active && (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ph-primary text-ph-on-primary">
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                  </span>
-                )}
-              </div>
-              <div>
-                <span className="block text-sm font-semibold leading-snug text-ph-text">
-                  {preset.label}
-                </span>
-                <span className="mt-1 block text-xs leading-relaxed text-ph-muted">
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-[11px] font-semibold ${
+                        active
+                          ? "text-accent-foreground"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {preset.order}
+                    </span>
+                    {active && (
+                      <span className="flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <Check className="size-2.5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <span className="block text-sm font-semibold leading-snug text-foreground">
+                      {preset.label}
+                    </span>
+                    <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">
+                      {preset.summary}
+                    </span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs text-center">
                   {preset.whenToUse}
-                </span>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
+
+        {savedPresets.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Saved:
+            </span>
+            {savedPresets.map((saved) => (
+              <div
+                key={saved.id}
+                className="inline-flex items-center overflow-hidden rounded-lg border border-border/80 bg-card/75"
+              >
+                <button
+                  type="button"
+                  onClick={() => onApplyPreset(saved.selections)}
+                  className="px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                >
+                  {saved.label}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteCustomPreset(saved.id)}
+                  aria-label={`Delete ${saved.label}`}
+                  className="border-l border-border/70 px-1.5 py-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </button>
               </div>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

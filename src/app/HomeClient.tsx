@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AUTH_OPTIONS,
   DATABASE_OPTIONS,
@@ -11,19 +11,28 @@ import {
 import { CLEAN_CODE_RULE_OPTIONS } from "@/data/customize-quality-options";
 import { generateCustomizeOutput } from "@/lib/customize-generator";
 import { sanitizeProjectName } from "@/lib/customize-helpers";
+import { parseStackFromSearch } from "@/lib/stack-url";
 import { useStoredState } from "@/lib/storage";
+import {
+  ensureServerConfig,
+  toggleArrayItem,
+  transitionBackend,
+} from "@/lib/workbench-state";
 import type {
   CustomAuthOption,
   CustomBackendOption,
   CustomCleanCodeRuleId,
   CustomDatabaseOption,
+  CustomDeployTarget,
   CustomFileStructureOption,
   CustomizeSelections,
   CustomMaxLinesOption,
   CustomPackageId,
+  CustomPackageManager,
   CustomPaymentGatewayId,
   CustomUiLibrary,
   DailyCommandsData,
+  SavedCustomPreset,
 } from "@/types";
 import {
   BackendQualityControls,
@@ -34,6 +43,8 @@ import {
 } from "./components";
 
 const WORKBENCH_STORAGE_KEY = "prompt-hub-workbench-v3";
+const CUSTOM_PRESETS_KEY = "prompt-hub-custom-presets-v1";
+const INITIAL_SAVED_PRESETS: { items: SavedCustomPreset[] } = { items: [] };
 
 interface AutoBackendNotice {
   reason: string;
@@ -49,65 +60,50 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
     WORKBENCH_STORAGE_KEY,
     DEFAULT_CUSTOMIZE_SELECTIONS,
   );
+  const [savedStore, setSavedStore] = useStoredState<{
+    items: SavedCustomPreset[];
+  }>(CUSTOM_PRESETS_KEY, INITIAL_SAVED_PRESETS);
   const [autoBackendNotice, setAutoBackendNotice] =
     useState<AutoBackendNotice | null>(null);
+  const urlAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (urlAppliedRef.current) return;
+    urlAppliedRef.current = true;
+    const parsed = parseStackFromSearch(
+      window.location.search,
+      DEFAULT_CUSTOMIZE_SELECTIONS,
+    );
+    if (parsed) setSelections(parsed);
+  }, [setSelections]);
 
   const output = useMemo(
     () => generateCustomizeOutput(selections),
     [selections],
   );
 
-  const ensureBackend = (prev: CustomizeSelections): CustomizeSelections =>
-    prev.backend === "express-ts"
-      ? prev
-      : {
-          ...prev,
-          backend: "express-ts",
-          fileStructure: "fullstack-split",
-          packages: prev.packages.includes("backend-security")
-            ? prev.packages
-            : [...prev.packages, "backend-security"],
-        };
-
   const applySelection = (
     reason: string | null,
+    requireExpressOnly: boolean,
     buildNext: (base: CustomizeSelections) => CustomizeSelections,
   ) => {
-    const activatingBackend =
-      Boolean(reason) && selections.backend !== "express-ts";
-    if (activatingBackend && reason) {
+    const needsUpgrade =
+      Boolean(reason) &&
+      (requireExpressOnly
+        ? selections.backend !== "express-ts"
+        : selections.backend === "none");
+    if (needsUpgrade && reason) {
       setAutoBackendNotice({ reason, previous: selections });
     }
-    const base = activatingBackend ? ensureBackend(selections) : selections;
+    const base = needsUpgrade
+      ? ensureServerConfig(selections, requireExpressOnly)
+      : selections;
     setSelections(buildNext(base));
   };
 
   const handleBackendChange = (backend: CustomBackendOption) => {
     setAutoBackendNotice(null);
-    if (backend === "none") {
-      const backendPkgs = new Set(
-        PACKAGE_OPTIONS.filter((p) => p.requiresBackend).map((p) => p.id),
-      );
-      const backendDbs = new Set(
-        DATABASE_OPTIONS.filter((d) => d.requiresBackend).map((d) => d.value),
-      );
-      const backendAuths = new Set(
-        AUTH_OPTIONS.filter((a) => a.requiresBackend).map((a) => a.value),
-      );
-
-      setSelections((prev) => ({
-        ...prev,
-        backend: "none",
-        fileStructure: "feature-based",
-        database: backendDbs.has(prev.database) ? "none" : prev.database,
-        auth: backendAuths.has(prev.auth) ? "none" : prev.auth,
-        payments: [],
-        packages: prev.packages.filter((id) => !backendPkgs.has(id)),
-      }));
-      return;
-    }
-
-    setSelections((prev) => ensureBackend(prev));
+    setSelections((prev) => transitionBackend(prev, backend));
   };
 
   const handleDatabaseChange = (
@@ -116,7 +112,7 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
   ) => {
     const label =
       DATABASE_OPTIONS.find((d) => d.value === database)?.label ?? database;
-    applySelection(requiresBackend ? label : null, (base) => ({
+    applySelection(requiresBackend ? label : null, false, (base) => ({
       ...base,
       database,
     }));
@@ -127,7 +123,7 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
     requiresBackend: boolean,
   ) => {
     const label = AUTH_OPTIONS.find((a) => a.value === auth)?.label ?? auth;
-    applySelection(requiresBackend ? label : null, (base) => ({
+    applySelection(requiresBackend ? label : null, false, (base) => ({
       ...base,
       auth,
     }));
@@ -137,11 +133,9 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
     const exists = selections.payments.includes(gateway);
     const label =
       PAYMENT_OPTIONS.find((p) => p.value === gateway)?.label ?? gateway;
-    applySelection(!exists ? label : null, (base) => ({
+    applySelection(!exists ? label : null, false, (base) => ({
       ...base,
-      payments: exists
-        ? base.payments.filter((item) => item !== gateway)
-        : [...base.payments, gateway],
+      payments: toggleArrayItem(base.payments, gateway),
     }));
   };
 
@@ -151,22 +145,14 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
   ) => {
     const exists = selections.packages.includes(id);
     const label = PACKAGE_OPTIONS.find((p) => p.id === id)?.label ?? id;
-    applySelection(!exists && requiresBackend ? label : null, (base) => ({
-      ...base,
-      packages: exists
-        ? base.packages.filter((item) => item !== id)
-        : [...base.packages, id],
-    }));
-  };
-
-  const handleToggleCleanRule = (rule: CustomCleanCodeRuleId) => {
-    setSelections((prev) => {
-      const exists = prev.cleanCodeRules.includes(rule);
-      const cleanCodeRules = exists
-        ? prev.cleanCodeRules.filter((item) => item !== rule)
-        : [...prev.cleanCodeRules, rule];
-      return { ...prev, cleanCodeRules };
-    });
+    applySelection(
+      !exists && requiresBackend ? label : null,
+      id === "backend-security",
+      (base) => ({
+        ...base,
+        packages: toggleArrayItem(base.packages, id),
+      }),
+    );
   };
 
   const handleToggleAllCleanRules = () => {
@@ -178,13 +164,23 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
     }));
   };
 
-  const isFullStack = selections.backend === "express-ts";
+  const handleSaveCustomPreset = (label: string) => {
+    const entry: SavedCustomPreset = {
+      id: `saved-${Date.now()}`,
+      label,
+      selections,
+      createdAt: new Date().toISOString(),
+    };
+    setSavedStore((prev) => ({ items: [...prev.items, entry] }));
+  };
+
   const slug = sanitizeProjectName(selections.projectName);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <WorkbenchHeader
-        isFullStack={isFullStack}
+        backend={selections.backend}
+        packageManager={selections.packageManager}
         hasAuth={selections.auth === "better-auth"}
         slug={slug}
         autoBackendReason={autoBackendNotice?.reason ?? null}
@@ -198,24 +194,40 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
 
       <PresetBar
         selections={selections}
+        savedPresets={savedStore.items}
         onApplyPreset={(presetSelections) => {
           setAutoBackendNotice(null);
           setSelections(presetSelections);
         }}
+        onSaveCustomPreset={handleSaveCustomPreset}
+        onDeleteCustomPreset={(id) =>
+          setSavedStore((prev) => ({
+            items: prev.items.filter((item) => item.id !== id),
+          }))
+        }
         onReset={() => {
           setAutoBackendNotice(null);
           setSelections(DEFAULT_CUSTOMIZE_SELECTIONS);
         }}
       />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div id="builder-controls" className="space-y-5 lg:col-span-5">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div id="builder-controls" className="space-y-4 lg:col-span-5">
           <CoreUiControls
             selections={selections}
             onProjectNameChange={(projectName) =>
               setSelections((prev) => ({ ...prev, projectName }))
             }
+            onPackageManagerChange={(packageManager: CustomPackageManager) =>
+              setSelections((prev) => ({ ...prev, packageManager }))
+            }
             onBackendChange={handleBackendChange}
+            onAppPurposeChange={(appPurpose) =>
+              setSelections((prev) => ({ ...prev, appPurpose }))
+            }
+            onCoreModulesChange={(coreModules) =>
+              setSelections((prev) => ({ ...prev, coreModules }))
+            }
             onUiChange={(uiLibrary: CustomUiLibrary) =>
               setSelections((prev) => ({ ...prev, uiLibrary }))
             }
@@ -234,13 +246,26 @@ export function HomeClient({ dailyCommands }: HomeClientProps) {
             onMaxLinesChange={(maxFileLines: CustomMaxLinesOption) =>
               setSelections((prev) => ({ ...prev, maxFileLines }))
             }
-            onToggleCleanRule={handleToggleCleanRule}
+            onDeployTargetChange={(deployTarget: CustomDeployTarget) =>
+              setSelections((prev) => ({ ...prev, deployTarget }))
+            }
+            onToggleCleanRule={(rule: CustomCleanCodeRuleId) =>
+              setSelections((prev) => ({
+                ...prev,
+                cleanCodeRules: toggleArrayItem(prev.cleanCodeRules, rule),
+              }))
+            }
             onToggleAllCleanRules={handleToggleAllCleanRules}
           />
         </div>
 
         <div className="min-w-0 lg:col-span-7">
-          <LiveOutputPanel output={output} dailyCommands={dailyCommands} />
+          <LiveOutputPanel
+            selections={selections}
+            output={output}
+            dailyCommands={dailyCommands}
+            packageManager={selections.packageManager}
+          />
         </div>
       </div>
     </div>

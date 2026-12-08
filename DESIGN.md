@@ -1,41 +1,29 @@
-# Prompt Hub — Design Specification (Studio Workbench)
+# Prompt Hub — Design Specification (Natural Mineral Workbench)
 
-Use only the installed stack (Next.js App Router, TypeScript strict, Tailwind CSS v4, daisyUI v5, `lucide-react`, Biome, `pnpm`). Do not add features or dependencies.
+Use only the installed stack (Next.js App Router, TypeScript strict, Tailwind CSS v4, shadcn/ui, `lucide-react`, Biome, `pnpm`). Do not add features or dependencies.
 
 ## 1. Design direction
-A crisp, studio-grade developer workbench built for immediate project initialization. The user arrives to pick an instant template or customize their exact stack, inspect live commands/prompts, copy or download files directly, track setup progress step-by-step, and start building immediately.
+A calm, clean, translucent developer workbench built with shadcn/ui (Base UI primitives + CVA) focused on clarity and minimal visual noise. The user selects a template or tailors their stack, copies ready-to-run commands or prompts with a single click, tracks setup progress, and begins building immediately.
 
-## 2. Theme (Slate + Indigo + Emerald/Amber custom daisyUI themes, light and dark)
-High-contrast neutral slate surfaces paired with restrained semantic color accents:
-- **Light (`prompt-light`)**: canvas `#F8FAFC`, surface `#FFFFFF`, elevated `#F1F5F9`, border `#E2E8F0`, strong border `#94A3B8`, text `#0F172A`, muted `#475569`, primary `#4F46E5` (Indigo 600), accent soft `#EEF2FF`.
-- **Dark (`prompt-dark`)**: canvas `#090D16`, surface `#111827`, elevated `#1A2334`, border `#1E293B`, strong border `#475569`, text `#F8FAFC`, muted `#94A3B8`, primary `#4F46E5` (Indigo 600, hover `#6366F1`), accent soft `#1E1B4B`.
-- **Semantic Accents (both themes)**:
-  - **Indigo (`primary` / `accent`)**: active cards, primary tabs, mode switcher, progress bar in-progress state, section badges.
-  - **Emerald (`success`)**: `Copied ✓`, completed checklist steps, `100% Ready to Build ✓`, bash language badge.
-  - **Amber (`warning`)**: `+ Express` auto-backend tags, auto-backend notices, `Up Next` step highlight, `.env` badges.
-  - **Rose (`danger`)**: `Copy failed`, error recovery states.
-- **Code blocks (both themes)**: deep slate terminal frame (`#0B1120` bg, `#131C31` header, `#23304A` border, `#E2E8F0` text, `#94A3B8` muted).
-- Follow the system theme by default, remember a manual choice, and avoid a flash of the wrong theme.
+## 2. Theme (Warm Mineral Stone + Botanical Forest Pine, light and dark)
+Standard shadcn/ui CSS tokens (`--background`, `--foreground`, `--card`, `--primary`, `--secondary`, `--muted`, `--accent`, `--border`, `--ring`) paired with natural mineral surfaces and restrained botanical pine/earth accents:
+- **Light (`:root`)**: background `#F7F7F4`, card `#FFFFFF`, translucent glass `rgba(255,255,255,0.8)`, muted `#EFF1EC`, border `#E3E4DD`, text `#191C19`, muted text `#5D645C`, primary `#1F6E58` (Botanical Pine), accent `#EAF3EF` / `#165241`.
+- **Dark (`.dark`)**: background `#111311`, card `#181B18`, translucent glass `rgba(24,27,24,0.8)`, muted `#202420`, border `#2A2F2A`, text `#F1F3EE`, muted text `#9CA39A`, primary `#1F735B`, accent `#162A23` / `#88D9BC`.
+- **Code blocks (theme-adaptive)**: light mode uses warm mineral recessed frames (`#F3F4EF` bg, `#EAEDE6` header, `#DCDFD6` border, `#1D221E` text); dark mode uses organic charcoal frames (`#131613` bg, `#1B1F1B` header, `#2C322C` border, `#E5E8E2` text).
+- Follow the system theme by default, remember a manual choice via `.dark` class + `localStorage`, and avoid a flash of the wrong theme.
 
 ## 3. Typography (`next/font`)
 - UI text: Inter (`latin` subset), weights `400`, `500`, `600`, `700`.
 - Code: JetBrains Mono (`latin` subset).
-- Body `16px`, line-height `1.7`. H1 `30px` (`24px` mobile), H2 `20px`, H3 `18px`. Prose width max `70ch`.
+- Body `16px`, line-height `1.65`.
 
-## 4. Spacing and shape
-4px spacing scale. Card padding `20px`, section gap `24px`/`32px`. Radius: cards `12px`, buttons and inputs `8px`. Crisp `1px` borders with subtle surface shadows and zero layout-shifting transforms on buttons.
+## 4. Layout (Clean Split-Pane Workbench)
+- **Header (sticky, `56px`)**: translucent glass bar with brand mark + light/dark `ThemeToggle` with shadcn `Tooltip`.
+- **Templates Card**: 5 compact horizontal templates (`01`–`05`) inside a shadcn `Card` with `Tooltip` details and `Reset` button.
+- **Desktop (`1024px` and up)**: 12-column split workbench (`5` cols `Collapsible` `Card` configuration controls, `7` cols live output `Card`) inside `max-w-[1320px]`. Secondary structure & clean-code rules stay neatly collapsed until needed.
+- **Mobile (`< 1024px`)**: single-column flow with zero horizontal overflow.
 
-## 5. Layout (Split-Pane Developer Workbench)
-- **Header (sticky, `64px`)**: gradient logo mark + `"Prompt Hub"`, `"copy & paste to start project"` pill badge, light/dark theme toggle.
-- **Instant Templates Bar**: 5 numbered 1-click project templates (`01`–`05` matching the 5 source setups) + reset button right below the page heading.
-- **Desktop (`1024px` and up)**: two-pane grid (`12` columns: configuration controls on the left, natural-scrolling live output panel on the right) inside `max-w-[1360px]`.
-- **Mobile (`< 1024px`, down to `360px`)**: clean single-column flow with `16px` horizontal padding and zero page-level horizontal scroll.
-
-## 6. Live Output Panel & Checklist Utility
-- Right-hand live output panel scrolls naturally with the page and provides 3 top tabs (`1. Project Setup`, `2. AGENTS.md`, `3. Daily Commands`) updating in real time.
-- Inside `1. Project Setup`, an interactive fixed toggle switches between `Setup Commands` (with Bash / PowerShell shell format switcher, step-by-step progress bar, `Copy & Mark Done`, and 1-click file downloads) and `Init Prompt`.
-- Code blocks include language badge, line count, 1-click Copy, optional file Download, and collapsible preview for long prompts.
-- Daily commands table renders with live command search filtering and individual copy buttons.
-
-## 7. States, motion, and accessibility
-Loading skeletons matching layout, error fallback with retry, not-found page with link home, hover/focus/disabled states. Color/border transitions `150ms` only (zero hover jump or scale jitter). Respect `prefers-reduced-motion`. WCAG AA+ contrast, `2px` focus ring, semantic landmarks, skip-to-content link, `lang="en"` across UI and code blocks.
+## 5. Live Output Panel & Checklist Utility
+- Right-hand `Card` displays concise expandable `Badge` stack summary, optional Folder Tree toggle, and shadcn `Tabs` (`Project Setup`, `AGENTS.md`, `Daily Commands`).
+- Inside `Project Setup`, shadcn `Tabs` switch between `Setup Commands` (Bash / PowerShell switcher, shadcn `Progress` bar, `Copy All`, `Collapsible` steps with `Checkbox`, and file downloads) and `Init Prompt`.
+- Daily commands use shadcn `Input` search filtering and shadcn `Table` / mobile `Card` rows with individual copy buttons.

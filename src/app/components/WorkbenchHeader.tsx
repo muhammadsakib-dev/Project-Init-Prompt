@@ -1,9 +1,13 @@
 "use client";
 
-import { Layers, RotateCcw, ShieldCheck, X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import type { CustomBackendOption, CustomPackageManager } from "@/types";
 
 interface WorkbenchHeaderProps {
-  isFullStack: boolean;
+  backend: CustomBackendOption;
+  packageManager: CustomPackageManager;
   hasAuth: boolean;
   slug: string;
   autoBackendReason: string | null;
@@ -12,86 +16,97 @@ interface WorkbenchHeaderProps {
 }
 
 export function WorkbenchHeader({
-  isFullStack,
+  backend,
+  packageManager,
   hasAuth,
   slug,
   autoBackendReason,
   onUndoAutoBackend,
   onDismissNotice,
 }: WorkbenchHeaderProps) {
+  const modeLabel =
+    backend === "express-ts"
+      ? "Full-Stack Split"
+      : backend === "nextjs-fullstack"
+        ? "Next.js Full-Stack"
+        : "Frontend";
+
   return (
     <>
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold leading-tight text-ph-text lg:text-[30px]">
-            Project Customizer &amp; AI Prompt Workbench
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            Project &amp; Prompt Workbench
           </h1>
-          <p className="max-w-[70ch] text-base text-ph-muted">
-            Pick an instant template or customize your stack to generate
-            commands, initialization prompts, and{" "}
-            <code className="rounded bg-ph-accent-soft px-1.5 py-0.5 font-mono text-sm text-ph-accent-text">
+          <p className="text-sm text-muted-foreground">
+            Select a template or tailor your stack to copy setup commands and{" "}
+            <code className="rounded bg-accent px-1.5 py-0.5 font-mono text-xs text-accent-foreground">
               AGENTS.md
             </code>{" "}
-            rules immediately.
+            rules.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex w-fit flex-wrap items-center gap-2 rounded-full border border-border/80 bg-ph-glass px-3 py-1.5 font-mono text-xs text-muted-foreground backdrop-blur-sm">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-medium ${
-              isFullStack
-                ? "border-ph-accent-border/40 bg-ph-accent-soft text-ph-accent-text"
-                : "border-ph-border bg-ph-surface text-ph-muted"
-            }`}
+            className={
+              backend !== "none"
+                ? "font-medium text-accent-foreground"
+                : "text-muted-foreground"
+            }
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isFullStack ? "Full-Stack Split" : "Frontend Only"}</span>
+            {modeLabel}
           </span>
+          <span aria-hidden="true">·</span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-medium ${
+            className={
               hasAuth
-                ? "border-ph-success-border/50 bg-ph-success-soft text-ph-success-text"
-                : "border-ph-border bg-ph-surface text-ph-muted"
-            }`}
+                ? "font-medium text-ph-success-text"
+                : "text-muted-foreground"
+            }
           >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{hasAuth ? "Better Auth" : "Public / No Auth"}</span>
+            {hasAuth ? "Better Auth" : "No Auth"}
           </span>
-          <span className="rounded-full border border-ph-border bg-ph-surface px-3 py-1 font-mono text-xs text-ph-muted">
-            ./{slug}
-          </span>
+          <span aria-hidden="true">·</span>
+          <span>{packageManager}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-medium text-foreground">./{slug}</span>
         </div>
       </header>
 
       {autoBackendReason && (
-        <output className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ph-warning-border/60 bg-ph-warning-soft px-4 py-2.5 text-sm shadow-sm">
-          <p className="text-ph-warning-text">
-            Enabled <span className="font-semibold">Express.js + TS</span>{" "}
-            backend automatically for{" "}
-            <span className="rounded bg-ph-surface/70 px-1.5 py-0.5 font-mono text-xs font-semibold">
+        <Alert className="flex flex-wrap items-center justify-between gap-3 border-ph-warning-border/60 bg-ph-warning-soft px-3.5 py-2.5 text-ph-warning-text">
+          <AlertDescription className="text-xs text-ph-warning-text sm:text-sm">
+            Enabled <span className="font-semibold">Express.js</span> backend
+            for{" "}
+            <span className="rounded bg-card/80 px-1.5 py-0.5 font-mono text-xs font-medium text-foreground">
               {autoBackendReason}
             </span>
             .
-          </p>
-          <div className="flex items-center gap-2">
-            <button
+          </AlertDescription>
+          <div className="flex items-center gap-1.5">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onUndoAutoBackend}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-ph-warning-border/60 bg-ph-surface px-2.5 text-xs font-semibold text-ph-text hover:border-ph-primary"
+              className="h-8 border-ph-warning-border/60 bg-card/90 text-xs text-foreground"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <RotateCcw className="size-3.5" aria-hidden="true" />
               <span>Undo</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="icon-sm"
               aria-label="Dismiss notice"
               onClick={onDismissNotice}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-ph-warning-border/60 bg-ph-surface text-ph-muted hover:text-ph-text"
+              className="h-8 w-8 border-ph-warning-border/60 bg-card/90 text-muted-foreground hover:text-foreground"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
           </div>
-        </output>
+        </Alert>
       )}
     </>
   );

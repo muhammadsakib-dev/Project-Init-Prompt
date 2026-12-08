@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("prompt-hub-theme");if(t==="prompt-light"||t==="prompt-dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})()`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("prompt-hub-theme");var d=t==="prompt-dark"||(t!=="prompt-light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);if(t==="prompt-light"||t==="prompt-dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})()`;
 
 export const metadata: Metadata = {
   title: "Prompt Hub — Custom Project & AI Prompt Workbench",

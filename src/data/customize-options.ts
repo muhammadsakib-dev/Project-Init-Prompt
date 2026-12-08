@@ -2,14 +2,17 @@ import type {
   CustomAuthOption,
   CustomBackendOption,
   CustomDatabaseOption,
+  CustomDeployTarget,
   CustomizePackageOption,
   CustomizeSelections,
+  CustomPackageManager,
   CustomPaymentGatewayId,
   CustomUiLibrary,
 } from "@/types";
 
 export const DEFAULT_CUSTOMIZE_SELECTIONS: CustomizeSelections = {
   projectName: "my-fullstack-app",
+  packageManager: "pnpm",
   backend: "express-ts",
   uiLibrary: "shadcn",
   database: "mongodb-mongoose",
@@ -17,6 +20,7 @@ export const DEFAULT_CUSTOMIZE_SELECTIONS: CustomizeSelections = {
   payments: [],
   fileStructure: "fullstack-split",
   maxFileLines: 300,
+  deployTarget: "vercel",
   cleanCodeRules: [
     "zero-dead-code",
     "strict-no-any",
@@ -31,7 +35,17 @@ export const DEFAULT_CUSTOMIZE_SELECTIONS: CustomizeSelections = {
     "cloudinary",
     "backend-security",
   ],
+  appPurpose: "",
+  coreModules: "",
 };
+
+export const PACKAGE_MANAGER_OPTIONS: {
+  value: CustomPackageManager;
+  label: string;
+}[] = [
+  { value: "pnpm", label: "pnpm" },
+  { value: "bun", label: "bun" },
+];
 
 export const BACKEND_OPTIONS: {
   value: CustomBackendOption;
@@ -40,29 +54,37 @@ export const BACKEND_OPTIONS: {
 }[] = [
   {
     value: "none",
-    label: "No Backend (Frontend-Only)",
-    hint: "Standalone Next.js App Router, TypeScript, Tailwind CSS, and Biome.",
+    label: "Frontend-Only",
+    hint: "Next.js App Router only",
+  },
+  {
+    value: "nextjs-fullstack",
+    label: "Next.js Full-Stack",
+    hint: "Route Handlers + Server Actions",
   },
   {
     value: "express-ts",
-    label: "Node.js + Express.js (Strict TS)",
-    hint: "Separate frontend/ and backend/ directories with REST API, Mongoose, and Zod.",
+    label: "Next.js + Express",
+    hint: "frontend/ + backend/ REST API",
   },
 ];
 
 export const UI_LIBRARY_OPTIONS: {
   value: CustomUiLibrary;
   label: string;
+  hint: string;
   command: string;
 }[] = [
   {
     value: "shadcn",
     label: "shadcn/ui",
+    hint: "Base UI + Tailwind kit",
     command: "pnpm dlx shadcn@latest init",
   },
   {
     value: "daisyui",
     label: "daisyUI",
+    hint: "Tailwind plugin themes",
     command: "pnpm add -D daisyui@latest",
   },
 ];
@@ -76,13 +98,25 @@ export const DATABASE_OPTIONS: {
   {
     value: "none",
     label: "No Database",
-    hint: "Static pages or browser LocalStorage persistence only.",
+    hint: "Static or LocalStorage",
     requiresBackend: false,
   },
   {
     value: "mongodb-mongoose",
-    label: "MongoDB (Atlas) + Mongoose",
-    hint: "Schema-driven NoSQL database paired with the Express backend.",
+    label: "MongoDB + Mongoose",
+    hint: "Atlas schema models",
+    requiresBackend: true,
+  },
+  {
+    value: "postgres-drizzle",
+    label: "PostgreSQL + Drizzle",
+    hint: "Type-safe SQL ORM",
+    requiresBackend: true,
+  },
+  {
+    value: "postgres-prisma",
+    label: "PostgreSQL + Prisma",
+    hint: "Schema & migrations",
     requiresBackend: true,
   },
 ];
@@ -96,13 +130,13 @@ export const AUTH_OPTIONS: {
   {
     value: "none",
     label: "No Auth",
-    hint: "Public pages, anonymous forms, or open directories.",
+    hint: "Open public routes",
     requiresBackend: false,
   },
   {
     value: "better-auth",
     label: "Better Auth + JWT",
-    hint: "Session management, JWT plugin, and Admin/Customer RBAC.",
+    hint: "Sessions & RBAC",
     requiresBackend: true,
   },
 ];
@@ -115,12 +149,29 @@ export const PAYMENT_OPTIONS: {
   {
     value: "sslcommerz",
     label: "SSLCommerz",
-    hint: "Bangladesh cards, banks, and MFS with IPN verification (sslcommerz-lts).",
+    hint: "BD cards & MFS",
   },
   {
     value: "stripe",
     label: "Stripe",
-    hint: "Global cards, subscriptions, and webhook verification (stripe).",
+    hint: "Global cards & webhooks",
+  },
+];
+
+export const DEPLOY_TARGET_OPTIONS: {
+  value: CustomDeployTarget;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "vercel",
+    label: "Vercel / Cloud",
+    hint: "Serverless / managed API",
+  },
+  {
+    value: "docker-vps",
+    label: "Docker / VPS",
+    hint: "Containers & healthchecks",
   },
 ];
 
@@ -128,63 +179,63 @@ export const PACKAGE_OPTIONS: CustomizePackageOption[] = [
   {
     id: "lucide",
     label: "Lucide Icons",
-    description: "lucide-react icon library",
+    description: "Icons",
     group: "ui-extras",
     requiresBackend: false,
   },
   {
     id: "motion",
     label: "Motion",
-    description: "motion animation library",
+    description: "Animations",
     group: "ui-extras",
     requiresBackend: false,
   },
   {
     id: "recharts",
     label: "Recharts",
-    description: "recharts data visualization",
+    description: "Charts",
     group: "ui-extras",
     requiresBackend: false,
   },
   {
     id: "rhf-zod",
-    label: "React Hook Form + Zod",
-    description: "Forms and schema validation (@hookform/resolvers)",
+    label: "Hook Form + Zod",
+    description: "Form validation",
     group: "state-forms",
     requiresBackend: false,
   },
   {
     id: "zustand",
     label: "Zustand",
-    description: "zustand global and LocalStorage state",
+    description: "Client state",
     group: "state-forms",
     requiresBackend: false,
   },
   {
     id: "tanstack-query",
     label: "TanStack Query",
-    description: "@tanstack/react-query async data fetching",
+    description: "Async queries",
     group: "state-forms",
     requiresBackend: false,
   },
   {
     id: "cloudinary",
     label: "Cloudinary",
-    description: "cloudinary media and image uploads",
+    description: "Media uploads",
     group: "backend-services",
     requiresBackend: true,
   },
   {
     id: "resend",
     label: "Resend",
-    description: "resend transactional email and contact forms",
+    description: "Transactional email",
     group: "backend-services",
     requiresBackend: false,
   },
   {
     id: "backend-security",
-    label: "Helmet + CORS + Rate Limit + Pino",
-    description: "Express security middleware and structured logging",
+    label: "Security & Pino",
+    description: "Helmet · CORS · Limit",
     group: "backend-services",
     requiresBackend: true,
   },
