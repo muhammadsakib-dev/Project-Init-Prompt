@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { getDailyCommands } from "@/lib/daily-commands";
-import { HomeClient } from "./HomeClient";
+import { OverviewClient } from "./OverviewClient";
 
 export const metadata: Metadata = {
-  title: "Prompt Hub — Custom Project & AI Prompt Workbench",
+  title: "Overview",
   description:
-    "Select an instant template or customize your stack to generate setup commands, initialization prompts, and AGENTS.md rules.",
+    "Developer productivity workbench for configuring web stacks, generating AI prompts, inspecting config files, and exporting setup bundles.",
 };
 
-export default function HomePage() {
-  return <HomeClient dailyCommands={getDailyCommands()} />;
+export default function OverviewPage() {
+  return <OverviewClient />;
 }

@@ -1,7 +1,10 @@
 export { AppShell } from "./AppShell";
 export { CodeBlock } from "./CodeBlock";
+export { CodePreview } from "./CodePreview";
 export { ErrorFallback } from "./ErrorFallback";
-export { HeaderBar } from "./HeaderBar";
-export { SectionCard } from "./SectionCard";
+export { Kbd } from "./Kbd";
+export { PageHeader } from "./PageHeader";
+export { PageSkeleton } from "./PageSkeleton";
+export { PageTransition } from "./PageTransition";
 export { StackBadgeList } from "./StackBadgeList";
 export { ThemeToggle } from "./ThemeToggle";

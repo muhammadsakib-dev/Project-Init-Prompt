@@ -1,59 +1,19 @@
-import { sanitizeProjectName } from "@/lib/customize-helpers";
-import type { ShellFormat } from "@/lib/setup-blocks";
-import type { CustomizeSelections, GeneratedCustomizeOutput } from "@/types";
+import { sanitizeProjectName } from "@/lib/reconcile-config";
+import type { GeneratedBuilderOutput, ProjectSetupConfig } from "@/types";
+import {
+  emitDirectoriesStep,
+  emitFileStep,
+  getInstallerBundleFileName,
+  normalizePowerShellCommands,
+  type ShellFormat,
+} from "./installer-shell-helpers";
 
-function safeBashHeredoc(targetPath: string, content: string): string {
-  let delimiter = "PH_EOF_BLOCK";
-  let suffix = 1;
-  while (content.includes(delimiter)) {
-    delimiter = `PH_EOF_BLOCK_${suffix}`;
-    suffix += 1;
-  }
-  return `cat << '${delimiter}' > "${targetPath}"\n${content}\n${delimiter}`;
-}
+export { getInstallerBundleFileName, type ShellFormat };
 
-function safePowerShellWrite(targetPath: string, content: string): string {
-  const safeContent = content.replace(/^'@$/gm, "' @");
-  return `@'\n${safeContent}\n'@ | Set-Content -Path "${targetPath}" -Encoding utf8`;
-}
-
-function emitFileStep(
-  shell: ShellFormat,
-  fromInstallerFolder: boolean,
-  sourceName: string,
-  destPath: string,
-  content: string,
-): string {
-  if (shell === "powershell") {
-    return fromInstallerFolder
-      ? `Copy-Item -Path (Join-Path $InstallerDir "${sourceName}") -Destination "${destPath}" -Force`
-      : safePowerShellWrite(destPath, content);
-  }
-  return fromInstallerFolder
-    ? `cp "$INSTALLER_DIR/${sourceName}" "${destPath}"`
-    : safeBashHeredoc(destPath, content);
-}
-
-function normalizePowerShellCommands(commands: string): string {
-  return commands
-    .replace(
-      /^mkdir (\S+) && cd (\S+)$/gm,
-      'New-Item -ItemType Directory -Force -Path "$1" | Out-Null; Set-Location "$1"',
-    )
-    .replace(/^cd (\S+)$/gm, 'Set-Location "$1"')
-    .split("\n")
-    .map((line) => {
-      const trimmed = line.trim();
-      if (
-        trimmed.startsWith("pnpm ") ||
-        trimmed.startsWith("bun ") ||
-        trimmed.startsWith("bunx ")
-      ) {
-        return `${line}\nif ($LASTEXITCODE -ne 0) { throw "Command failed with exit code $LASTEXITCODE" }`;
-      }
-      return line;
-    })
-    .join("\n");
+export function generateAuthSecret(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function resolveEnvContent(
@@ -61,11 +21,10 @@ export function resolveEnvContent(
   generatedSecret: string | null,
 ): string | null {
   if (!raw) return null;
-  if (!generatedSecret || !raw.includes('BETTER_AUTH_SECRET=""')) return raw;
-  return raw.replace(
-    'BETTER_AUTH_SECRET=""',
-    `BETTER_AUTH_SECRET="${generatedSecret}"`,
-  );
+  if (!generatedSecret) return raw;
+  return raw
+    .replace('BETTER_AUTH_SECRET=""', `BETTER_AUTH_SECRET="${generatedSecret}"`)
+    .replace('AUTH_SECRET=""', `AUTH_SECRET="${generatedSecret}"`);
 }
 
 export function buildWindowsBatLauncher(): string {
@@ -83,8 +42,8 @@ export function buildWindowsBatLauncher(): string {
 }
 
 export function buildAllInOneScript(
-  selections: CustomizeSelections,
-  output: GeneratedCustomizeOutput,
+  config: ProjectSetupConfig,
+  output: GeneratedBuilderOutput,
   shell: ShellFormat,
   options: {
     fromInstallerFolder: boolean;
@@ -92,12 +51,14 @@ export function buildAllInOneScript(
   },
 ): string {
   const isPs = shell === "powershell";
-  const slug = sanitizeProjectName(selections.projectName);
-  const splitBackend = selections.backend === "express-ts";
+  const slug = sanitizeProjectName(config.projectName);
+  const split = config.backend === "express-ts";
   const secret = options.generatedSecret ?? null;
   const feEnv = resolveEnvContent(output.frontendEnvExample, secret);
   const beEnv = resolveEnvContent(output.backendEnvExample, secret);
   const fromDir = options.fromInstallerFolder;
+  const appendNextAgents =
+    config.framework === "nextjs" && config.nextjs.agentsMd;
 
   const header = isPs
     ? [
@@ -119,65 +80,96 @@ export function buildAllInOneScript(
       ];
 
   const feCmd = isPs
-    ? normalizePowerShellCommands(output.frontendCommand)
-    : output.frontendCommand;
+    ? normalizePowerShellCommands(output.installFrontendCommand)
+    : output.installFrontendCommand;
 
-  const docLines: string[] = [
+  const docLines: string[] = [];
+  if (split) {
+    docLines.push(
+      "",
+      "# Return to project root directory",
+      isPs ? 'Set-Location ".."' : "cd ..",
+    );
+  }
+
+  docLines.push(
     "",
-    "# Write documentation, prompts, and env templates",
+    ...emitDirectoriesStep(config, shell),
+    "",
+    "# Write bootstrap prompt, env templates, AGENTS.md, and config files",
     emitFileStep(
       shell,
       fromDir,
-      "init-prompt.md",
-      "init-prompt.md",
-      output.initPrompt,
+      "bootstrap-prompt.md",
+      "bootstrap-prompt.md",
+      output.agentMasterPrompt,
     ),
-    emitFileStep(
-      shell,
-      fromDir,
-      "folder-structure.txt",
-      "folder-structure.txt",
-      output.folderTree,
-    ),
-  ];
+  );
 
   if (feEnv) {
     docLines.push(
       emitFileStep(
         shell,
         fromDir,
-        output.backendCommand ? "frontend.env.example" : ".env.example",
-        splitBackend ? "frontend/.env.example" : ".env.example",
+        split ? "frontend.env.example" : ".env.example",
+        split ? "frontend/.env.example" : ".env.example",
         feEnv,
       ),
     );
   }
 
   for (const file of output.directAgentsFiles) {
-    docLines.push(
-      emitFileStep(shell, fromDir, file.filename, file.filename, file.content),
-    );
-    if (splitBackend && file.filename === "FRONTEND_AGENTS.md") {
+    const bundleName = file.filename.replace(/\//g, "_");
+    if (split && file.filename === "frontend/AGENTS.md") {
       docLines.push(
         emitFileStep(
           shell,
           fromDir,
-          file.filename,
+          bundleName,
           "frontend/AGENTS.md",
           file.content,
+          appendNextAgents,
+        ),
+      );
+    } else if (!split) {
+      docLines.push(
+        emitFileStep(
+          shell,
+          fromDir,
+          bundleName,
+          file.filename,
+          file.content,
+          appendNextAgents,
         ),
       );
     }
   }
 
+  for (const cfgFile of output.configFiles) {
+    if (split && cfgFile.path.startsWith("backend/")) continue;
+    docLines.push(
+      emitFileStep(
+        shell,
+        fromDir,
+        getInstallerBundleFileName(cfgFile),
+        cfgFile.path,
+        cfgFile.content,
+      ),
+    );
+  }
+
   const backendLines: string[] = [];
-  if (splitBackend && output.backendCommand) {
+  if (split && output.installBackendCommand) {
     backendLines.push(
       "",
+      "# Step back to workspace parent before backend setup",
+      isPs ? 'Set-Location ".."' : "cd ..",
+      "",
       isPs
-        ? normalizePowerShellCommands(output.backendCommand)
-        : output.backendCommand,
+        ? normalizePowerShellCommands(output.installBackendCommand)
+        : output.installBackendCommand,
     );
+
     if (beEnv) {
       backendLines.push(
         "",
@@ -190,21 +182,38 @@ export function buildAllInOneScript(
         ),
       );
     }
+
     const backendAgents = output.directAgentsFiles.find(
-      (f) => f.filename === "BACKEND_AGENTS.md",
+      (f) => f.filename === "backend/AGENTS.md",
     );
     if (backendAgents) {
       backendLines.push(
         emitFileStep(
           shell,
           fromDir,
-          backendAgents.filename,
+          backendAgents.filename.replace(/\//g, "_"),
           "AGENTS.md",
           backendAgents.content,
         ),
       );
     }
-    backendLines.push(isPs ? 'Set-Location ".."' : "cd ..");
+
+    for (const cfgFile of output.configFiles) {
+      if (!cfgFile.path.startsWith("backend/")) continue;
+      backendLines.push(
+        emitFileStep(
+          shell,
+          fromDir,
+          getInstallerBundleFileName(cfgFile),
+          cfgFile.path.replace(/^backend\//, ""),
+          cfgFile.content,
+        ),
+      );
+    }
+
+    backendLines.push(isPs ? 'Set-Location "../.."' : "cd ../..");
+  } else {
+    docLines.push("", isPs ? 'Set-Location ".."' : "cd ..");
   }
 
   const footer = isPs

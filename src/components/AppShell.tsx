@@ -1,8 +1,11 @@
 "use client";
 
-import { Separator } from "@/components/ui/separator";
+import { MotionConfig } from "motion/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { HeaderBar } from "./HeaderBar";
+import { AppSidebar } from "./shell/AppSidebar";
+import { CommandPalette } from "./shell/CommandPalette";
+import { Toaster } from "./shell/Toaster";
+import { TopBar } from "./shell/TopBar";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -10,32 +13,32 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <TooltipProvider delay={250}>
-      <div className="flex min-h-screen flex-col overflow-x-clip bg-transparent text-foreground">
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider delay={250}>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[70] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
         >
           Skip to content
         </a>
 
-        <HeaderBar />
+        <div className="flex min-h-screen bg-background text-foreground">
+          <AppSidebar />
 
-        <main
-          id="main-content"
-          className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 lg:px-8 lg:py-7"
-        >
-          {children}
-        </main>
-
-        <footer className="mt-auto">
-          <Separator className="opacity-70" />
-          <div className="mx-auto max-w-[1320px] px-4 py-4 text-center text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Prompt Hub</span> ·
-            Project Setup &amp; AI Rule Workbench
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar />
+            <main
+              id="main-content"
+              className="mx-auto w-full max-w-[1280px] flex-1 overflow-x-clip px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+            >
+              {children}
+            </main>
           </div>
-        </footer>
-      </div>
-    </TooltipProvider>
+        </div>
+
+        <CommandPalette />
+        <Toaster />
+      </TooltipProvider>
+    </MotionConfig>
   );
 }

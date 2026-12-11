@@ -2,7 +2,7 @@
 
 import { ErrorFallback } from "@/components";
 
-export default function HomeError({
+export default function OverviewError({
   retry,
 }: {
   error: unknown;
@@ -10,8 +10,8 @@ export default function HomeError({
 }) {
   return (
     <ErrorFallback
-      title="Failed to load Prompt Hub"
-      description="Please try again or return to the home workbench."
+      title="Overview failed to load"
+      description="Something went wrong while rendering this view. Your saved configuration is safe in local storage."
       onRetry={() => retry()}
     />
   );

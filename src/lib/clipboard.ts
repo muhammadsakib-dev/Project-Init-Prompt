@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toast } from "@/lib/toast";
 
 export type CopyState = "idle" | "copied" | "failed";
 
@@ -52,7 +53,11 @@ export function getCopyUiMeta(copyState: CopyState): {
   };
 }
 
-export function useCopyAction(text: string, onCopied?: () => void) {
+export function useCopyAction(
+  text: string,
+  onCopied?: () => void,
+  toastTitle = "Copied to clipboard",
+) {
   const [status, setStatus] = useState<{ state: CopyState; forText: string }>({
     state: "idle",
     forText: text,
@@ -75,6 +80,12 @@ export function useCopyAction(text: string, onCopied?: () => void) {
     setStatus({ state: ok ? "copied" : "failed", forText: text });
     if (ok) {
       onCopied?.();
+      toast(toastTitle);
+    } else {
+      toast("Copy failed", {
+        variant: "error",
+        description: "Your browser blocked clipboard access.",
+      });
     }
     timerRef.current = window.setTimeout(() => {
       setStatus({ state: "idle", forText: text });

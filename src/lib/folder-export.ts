@@ -1,10 +1,11 @@
-import { sanitizeProjectName } from "@/lib/customize-helpers";
 import {
   buildAllInOneScript,
   buildWindowsBatLauncher,
+  getInstallerBundleFileName,
   resolveEnvContent,
 } from "@/lib/installer-scripts";
-import type { CustomizeSelections, GeneratedCustomizeOutput } from "@/types";
+import { sanitizeProjectName } from "@/lib/reconcile-config";
+import type { GeneratedBuilderOutput, ProjectSetupConfig } from "@/types";
 
 interface WritableStreamLike {
   write(data: string): Promise<void>;
@@ -49,8 +50,8 @@ async function writeTextFile(
 }
 
 export async function exportAllInOneToDirectory(
-  selections: CustomizeSelections,
-  output: GeneratedCustomizeOutput,
+  config: ProjectSetupConfig,
+  output: GeneratedBuilderOutput,
   generatedSecret: string | null,
 ): Promise<{
   parentName: string;
@@ -63,7 +64,7 @@ export async function exportAllInOneToDirectory(
   }
 
   const parentDir = await win.showDirectoryPicker({ mode: "readwrite" });
-  const slug = sanitizeProjectName(selections.projectName);
+  const slug = sanitizeProjectName(config.projectName);
   const bundleFolder = `${slug}-installer`;
   const bundleDir = await parentDir.getDirectoryHandle(bundleFolder, {
     create: true,
@@ -73,22 +74,25 @@ export async function exportAllInOneToDirectory(
     { name: "run-setup.bat", content: buildWindowsBatLauncher() },
     {
       name: "setup-all.ps1",
-      content: buildAllInOneScript(selections, output, "powershell", {
+      content: buildAllInOneScript(config, output, "powershell", {
         fromInstallerFolder: true,
         generatedSecret,
       }),
     },
     {
       name: "setup-all.sh",
-      content: buildAllInOneScript(selections, output, "bash", {
+      content: buildAllInOneScript(config, output, "bash", {
         fromInstallerFolder: true,
         generatedSecret,
       }),
     },
-    { name: "init-prompt.md", content: output.initPrompt },
-    { name: "folder-structure.txt", content: output.folderTree },
+    { name: "bootstrap-prompt.md", content: output.agentMasterPrompt },
     ...output.directAgentsFiles.map((file) => ({
-      name: file.filename,
+      name: file.filename.replace(/\//g, "_"),
+      content: file.content,
+    })),
+    ...output.configFiles.map((file) => ({
+      name: getInstallerBundleFileName(file),
       content: file.content,
     })),
   ];
@@ -96,7 +100,9 @@ export async function exportAllInOneToDirectory(
   const feEnv = resolveEnvContent(output.frontendEnvExample, generatedSecret);
   if (feEnv) {
     files.push({
-      name: output.backendCommand ? "frontend.env.example" : ".env.example",
+      name: output.installBackendCommand
+        ? "frontend.env.example"
+        : ".env.example",
       content: feEnv,
     });
   }
