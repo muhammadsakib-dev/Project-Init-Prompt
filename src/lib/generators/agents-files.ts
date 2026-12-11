@@ -89,6 +89,13 @@ export function buildDirectAgentsFiles(
         : "",
   ].filter(Boolean);
 
+  const docStandards = [
+    "## Official Documentation & Latest Standards",
+    "- **Always read the latest official documentation** before implementing or updating any technology in this project (including Next.js, Better Auth, Google Sign-In / OAuth, Google AI Studio / AI SDKs, database ORMs, UI libraries, and payment SDKs).",
+    "- Check for recent updates, breaking changes, and deprecated APIs rather than relying on outdated patterns.",
+    "- Always use the latest stable, officially recommended APIs, packages, and security practices for every technology.",
+  ];
+
   if (!split) {
     const content = [
       `# AGENTS.md — ${config.projectName}`,
@@ -101,6 +108,8 @@ export function buildDirectAgentsFiles(
       ...formatFrameworkSpecificNotes(config),
       "",
       ...sharedRules,
+      "",
+      ...docStandards,
     ].join("\n");
 
     return [{ id: "agents-root", filename: "AGENTS.md", content }];
@@ -117,14 +126,11 @@ export function buildDirectAgentsFiles(
     ...formatFrameworkSpecificNotes(config),
     "",
     ...sharedRules,
+    "",
+    ...docStandards,
   ].join("\n");
 
-  const beContent = [
-    `# AGENTS.md — ${config.projectName} Express API`,
-    "",
-    `> Runtime: Express.js + Strict TypeScript · DB: ${config.database}${config.authEnabled ? ` · Auth: ${config.authProvider}` : ""}`,
-    "",
-    "## Backend Responsibilities",
+  const beResponsibilities = [
     "- Keep routes thin: validate with Zod -> delegate to services -> return explicit typed JSON envelopes.",
     config.backendSecurity
       ? "- Apply `helmet`, strict origin `cors`, and `express-rate-limit` on public and auth endpoints."
@@ -132,11 +138,20 @@ export function buildDirectAgentsFiles(
     config.paymentsEnabled && config.paymentProviders.includes("sslcommerz")
       ? "- Declare ambient types for `sslcommerz-lts` in `src/types/sslcommerz.d.ts` and verify IPN/transactions server-side."
       : "",
+  ].filter(Boolean);
+
+  const beContent = [
+    `# AGENTS.md — ${config.projectName} Express API`,
+    "",
+    `> Runtime: Express.js + Strict TypeScript · DB: ${config.database}${config.authEnabled ? ` · Auth: ${config.authProvider}` : ""}`,
+    "",
+    "## Backend Responsibilities",
+    ...beResponsibilities,
     "",
     ...sharedRules,
-  ]
-    .filter(Boolean)
-    .join("\n");
+    "",
+    ...docStandards,
+  ].join("\n");
 
   return [
     { id: "agents-fe", filename: "frontend/AGENTS.md", content: feContent },

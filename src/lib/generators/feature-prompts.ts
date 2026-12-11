@@ -23,11 +23,12 @@ Implement the **[FEATURE NAME]** module cleanly inside the \`${config.architectu
 - Max Lines Per File: ${config.maxFileLines} lines
 
 ## Implementation Steps
-1. Define strict domain types in \`types/\` before writing components or handlers.
-2. Validate request/form inputs with \`${config.schemaValidation}\` (${config.formManagement !== "none" ? config.formManagement : "native form handlers"}).
-3. ${split ? "Create the Express route + service + controller in `backend/src/`, and typed API client calls in `frontend/`." : "Implement data mutations and read queries using framework conventions."}
-4. Extract reusable sub-components so every file stays under ${config.maxFileLines} lines.
-5. Verify with clean linting/typechecking once edits finish.`,
+1. Check the latest official documentation for every relevant technology before coding (e.g., ${fw.label}, Better Auth, Google Sign-In / OAuth, Google AI Studio / AI SDKs, and other stack packages) to use current APIs and best practices.
+2. Define strict domain types in \`types/\` before writing components or handlers.
+3. Validate request/form inputs with \`${config.schemaValidation}\` (${config.formManagement !== "none" ? config.formManagement : "native form handlers"}).
+4. ${split ? "Create the Express route + service + controller in `backend/src/`, and typed API client calls in `frontend/`." : "Implement data mutations and read queries using framework conventions."}
+5. Extract reusable sub-components so every file stays under ${config.maxFileLines} lines.
+6. Verify with clean linting/typechecking once edits finish.`,
   });
 
   if (config.uiLibrary !== "none") {
@@ -57,6 +58,7 @@ ${config.googleFont.enabled ? `- Maintain consistent typography using Google Fon
 
 Create or update the database schema for **[ENTITY NAME]**:
 - Engine: \`${config.database}\`${split ? " (located inside `backend/src/`)" : ""}
+- Check the latest official \`${config.database}\` documentation before writing schemas or migrations to ensure up-to-date syntax and best practices.
 - Define strict field constraints, indexes, createdAt/updatedAt timestamps, and foreign-key relations.
 - Wrap all env vars cleanly using \`${config.schemaValidation === "none" ? "explicit validation" : config.schemaValidation}\` at startup.
 - Provide idempotent seed scripts without touching production data.`,
@@ -74,6 +76,7 @@ Create or update the database schema for **[ENTITY NAME]**:
 Configure complete authentication for \`${config.projectName}\`:
 - Provider: \`${config.authProvider}\`
 - Enabled Capabilities: ${config.authFeatures.join(", ") || "sessions & route protection"}
+- Read the latest official documentation for \`${config.authProvider}\`${config.authFeatures.includes("oauth-google-github") ? " and Google Sign-In / OAuth" : ""} before wiring auth handlers, callbacks, and session middleware so deprecated patterns are avoided.
 - Enforce session validation at server boundaries before querying or mutating private data.
 - Reject unauthenticated requests with 401 and unauthorized roles with 403.`,
     });
@@ -89,6 +92,7 @@ Configure complete authentication for \`${config.projectName}\`:
 
 Implement checkout initiation and server webhook verification for:
 - Providers: ${config.paymentProviders.join(", ") || "Stripe"}
+- Check the latest official SDK and webhook documentation for ${config.paymentProviders.join(", ") || "Stripe"} before implementing checkout or webhook handlers.
 - Rules: Compute totals on the server from authoritative DB pricing — never trust client prices.
 - Verify webhook signatures/IPN hashes before fulfilling orders and record transaction IDs idempotently.${
         config.paymentProviders.includes("sslcommerz") &&

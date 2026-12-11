@@ -80,6 +80,7 @@ function buildUnifiedPrompt(
     `- **Database / State / Fetching / Forms / Validation**: \`${config.database}\` · \`${config.stateManagement}\` · \`${config.dataFetching}\` · \`${config.formManagement}\` · \`${config.schemaValidation}\``,
     `- **Auth**: ${config.authEnabled ? `${config.authProvider} (${config.authFeatures.join(", ")})` : "Disabled"} | **Payments**: ${config.paymentsEnabled && config.paymentProviders.length > 0 ? config.paymentProviders.join(", ") : "Disabled"}`,
     `- **Deploy Target**: \`${config.deployTarget}\` | **Testing**: \`${config.testing}\` | **Docker**: ${config.docker.enabled ? "Enabled" : "Off"}`,
+    "- **Official Docs First**: Before writing or updating code for any technology (e.g., Next.js, Better Auth, Google Sign-In / OAuth, Google AI Studio / AI SDKs, and all other stack packages), read its latest official documentation to verify current APIs, breaking changes, and best practices.",
     "",
   ];
 
