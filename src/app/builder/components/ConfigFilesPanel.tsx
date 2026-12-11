@@ -57,8 +57,8 @@ export function ConfigFilesPanel({
       <Alert>
         <AlertTitle>No Individual Files to Inspect</AlertTitle>
         <AlertDescription>
-          Enable AGENTS.md rules, Docker, Quality Tools, shadcn/ui, Database,
-          Auth, or Payments to inspect individual starter files.
+          Enable shadcn/ui, Google Fonts, MongoDB, Better Auth, or Payment
+          Gateways to inspect generated starter files.
         </AlertDescription>
       </Alert>
     );

@@ -1,12 +1,17 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, Bot, Check, Copy } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  FileText,
+  Terminal,
+} from "lucide-react";
 import { StackBadgeList } from "@/components";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCopyAction } from "@/lib/clipboard";
-import { buildAllInOneScript } from "@/lib/installer-scripts";
 import { getFrameworkMeta, resolveGoogleFont } from "@/registry";
 import type {
   GeneratedBuilderOutput,
@@ -26,13 +31,24 @@ export function LiveSummaryRail({
   onOpenSummary: () => void;
 }) {
   const fw = getFrameworkMeta(config.framework);
-  const { copyState: promptState, triggerCopy: copyPrompt } = useCopyAction(
-    output.agentMasterPrompt,
+  const agentsContent = output.directAgentsFiles
+    .map((file) =>
+      output.directAgentsFiles.length > 1
+        ? `<!-- ${file.filename} -->\n${file.content}`
+        : file.content,
+    )
+    .join("\n\n---\n\n");
+
+  const { copyState: cmdState, triggerCopy: copyCommands } = useCopyAction(
+    output.manualCommandsText,
+    undefined,
+    "Manual commands copied",
   );
-  const psScript = buildAllInOneScript(config, output, "powershell", {
-    fromInstallerFolder: false,
-  });
-  const { copyState: cliState, triggerCopy: copyCli } = useCopyAction(psScript);
+  const { copyState: agentsState, triggerCopy: copyAgents } = useCopyAction(
+    agentsContent,
+    undefined,
+    "AGENTS.md copied",
+  );
 
   const summaryRows: { label: string; value: string; step: WizardStepId }[] = [
     {
@@ -43,16 +59,12 @@ export function LiveSummaryRail({
     {
       label: "Backend",
       value:
-        config.backend === "express-ts"
-          ? "Express TS API"
-          : config.backend === "native-fullstack"
-            ? "Native Full-Stack"
-            : "Frontend-Only",
+        config.backend === "express-ts" ? "Express TS API" : "Frontend-Only",
       step: "foundation",
     },
     {
       label: "CLI Setup",
-      value: `${config.language.toUpperCase()} · ${config.linter} · ${config.tailwind ? "Tailwind" : "CSS"}`,
+      value: `${config.language.toUpperCase()} · ${config.linter} · Tailwind`,
       step: "framework-cli",
     },
     {
@@ -74,18 +86,14 @@ export function LiveSummaryRail({
       : []),
     {
       label: "Database",
-      value: config.database,
+      value:
+        config.database === "mongodb-mongoose" ? "MongoDB + Mongoose" : "None",
       step: "ui-data",
     },
     {
       label: "Auth / Pay",
-      value: `${config.authEnabled ? config.authProvider : "No Auth"} · ${config.paymentsEnabled && config.paymentProviders.length > 0 ? config.paymentProviders.join("+") : "No Pay"}`,
+      value: `${config.authEnabled ? "Better Auth" : "No Auth"} · ${config.paymentsEnabled && config.paymentProviders.length > 0 ? config.paymentProviders.join("+") : "No Pay"}`,
       step: "features-ops",
-    },
-    {
-      label: "Structure",
-      value: `${config.architecturePattern} (${config.directories.length} dirs)`,
-      step: "blueprint",
     },
   ];
 
@@ -144,32 +152,34 @@ export function LiveSummaryRail({
         ) : null}
 
         <div className="space-y-2 pt-1">
-          <Button onClick={copyPrompt} className="w-full gap-1.5" size="lg">
-            {promptState === "copied" ? (
+          <Button onClick={copyCommands} className="w-full gap-1.5" size="lg">
+            {cmdState === "copied" ? (
               <Check className="size-4" aria-hidden="true" />
             ) : (
-              <Bot className="size-4" aria-hidden="true" />
+              <Terminal className="size-4" aria-hidden="true" />
             )}
             <span>
-              {promptState === "copied"
-                ? "1-Click Agent Prompt Copied"
-                : "Copy 1-Click Agent Prompt"}
+              {cmdState === "copied"
+                ? "Manual Commands Copied"
+                : "Copy Manual Commands"}
             </span>
           </Button>
 
           <div className="grid grid-cols-2 gap-2">
             <Button
-              onClick={copyCli}
+              onClick={copyAgents}
               variant="outline"
               size="sm"
               className="gap-1.5"
             >
-              {cliState === "copied" ? (
+              {agentsState === "copied" ? (
                 <Check className="size-3.5 text-primary" aria-hidden="true" />
               ) : (
-                <Copy className="size-3.5" aria-hidden="true" />
+                <FileText className="size-3.5" aria-hidden="true" />
               )}
-              <span>{cliState === "copied" ? "Copied" : "Copy Script"}</span>
+              <span>
+                {agentsState === "copied" ? "Copied" : "Copy AGENTS.md"}
+              </span>
             </Button>
 
             <Button
@@ -178,7 +188,7 @@ export function LiveSummaryRail({
               size="sm"
               className="gap-1.5"
             >
-              <span>Full Launchpad</span>
+              <span>View Output</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Button>
           </div>

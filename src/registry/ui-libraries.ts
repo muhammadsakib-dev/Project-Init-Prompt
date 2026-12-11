@@ -35,27 +35,11 @@ export const UI_LIBRARIES: UiLibraryMeta[] = [
     requiresTailwind: true,
   },
   {
-    id: "nuxt-ui",
-    label: "Nuxt UI",
-    description:
-      "Official Nuxt component & icon module powered by Tailwind CSS",
-    frameworks: ["nuxt"],
-    requiresTailwind: true,
-    recommendedFor: ["nuxt"],
-  },
-  {
-    id: "shadcn-vue",
-    label: "shadcn-vue",
-    description: "Reka UI + Tailwind port of shadcn/ui for Nuxt",
-    frameworks: ["nuxt"],
-    requiresTailwind: true,
-  },
-  {
     id: "daisyui",
     label: "daisyUI",
     description:
       "Semantic Tailwind CSS plugin themes working across any framework",
-    frameworks: ["nextjs", "react-vite", "nuxt"],
+    frameworks: ["nextjs", "react-vite"],
     requiresTailwind: true,
   },
   {
@@ -63,7 +47,7 @@ export const UI_LIBRARIES: UiLibraryMeta[] = [
     label: "Skip / Custom CSS",
     description:
       "No component library — build custom components with CSS or Tailwind",
-    frameworks: ["nextjs", "react-vite", "nuxt"],
+    frameworks: ["nextjs", "react-vite"],
     requiresTailwind: false,
   },
 ];

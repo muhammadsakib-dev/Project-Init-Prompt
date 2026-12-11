@@ -36,41 +36,6 @@ function buildEslintConfig(config: ProjectSetupConfig): string {
   ].join("\n");
 }
 
-function buildPrettierJson(): string {
-  return JSON.stringify(
-    {
-      semi: true,
-      singleQuote: false,
-      tabWidth: 2,
-      trailingComma: "all",
-    },
-    null,
-    2,
-  );
-}
-
-function buildCommitlintConfig(): string {
-  return [
-    "export default {",
-    '  extends: ["@commitlint/config-conventional"],',
-    "};",
-  ].join("\n");
-}
-
-function buildEditorConfig(): string {
-  return [
-    "root = true",
-    "",
-    "[*]",
-    "charset = utf-8",
-    "end_of_line = lf",
-    "indent_style = space",
-    "indent_size = 2",
-    "insert_final_newline = true",
-    "trim_trailing_whitespace = true",
-  ].join("\n");
-}
-
 function buildShadcnComponentsJson(config: ProjectSetupConfig): string {
   const s = config.shadcn;
   const doc = {
@@ -141,20 +106,10 @@ function buildGoogleFontFile(config: ProjectSetupConfig): GeneratedFileItem {
     };
   }
 
-  const isNuxt = config.framework === "nuxt";
-  const cssPath = isNuxt
-    ? `${prefix}assets/css/fonts.css`
-    : `${prefix}src/styles/fonts.css`;
-  const lines: string[] = [];
-  if (!isNuxt) {
-    lines.push(`@import url("${font.googleFontsUrl}");`, "");
-  } else {
-    lines.push(
-      `/* Loaded automatically via @nuxt/fonts — ${font.summaryLabel} */`,
-      "",
-    );
-  }
-  lines.push(
+  const cssPath = `${prefix}src/styles/fonts.css`;
+  const lines: string[] = [
+    `@import url("${font.googleFontsUrl}");`,
+    "",
     ":root {",
     `  --font-sans: "${font.sansFamily}", ui-sans-serif, system-ui, sans-serif;`,
     ...(font.monoFamily
@@ -163,16 +118,12 @@ function buildGoogleFontFile(config: ProjectSetupConfig): GeneratedFileItem {
         ]
       : []),
     "}",
-  );
-  if (config.tailwind) {
-    lines.push(
-      "",
-      "@theme inline {",
-      "  --font-sans: var(--font-sans);",
-      ...(font.monoFamily ? ["  --font-mono: var(--font-mono);"] : []),
-      "}",
-    );
-  }
+    "",
+    "@theme inline {",
+    "  --font-sans: var(--font-sans);",
+    ...(font.monoFamily ? ["  --font-mono: var(--font-mono);"] : []),
+    "}",
+  ];
 
   return {
     id: "google-fonts",
@@ -208,39 +159,6 @@ export function buildConfigFiles(
       language: "javascript",
       description: "Flat ESLint configuration blocking debug console logs",
       content: buildEslintConfig(config),
-    });
-  }
-
-  if (config.qualityTools.includes("prettier")) {
-    files.push({
-      id: "prettier-rc",
-      path: ".prettierrc",
-      label: ".prettierrc",
-      language: "json",
-      description: "Prettier formatting rules",
-      content: buildPrettierJson(),
-    });
-  }
-
-  if (config.qualityTools.includes("commitlint")) {
-    files.push({
-      id: "commitlint-config",
-      path: "commitlint.config.mjs",
-      label: "commitlint.config.mjs",
-      language: "javascript",
-      description: "Conventional Commits enforcement config",
-      content: buildCommitlintConfig(),
-    });
-  }
-
-  if (config.qualityTools.includes("editorconfig")) {
-    files.push({
-      id: "editorconfig",
-      path: ".editorconfig",
-      label: ".editorconfig",
-      language: "ini",
-      description: "Cross-IDE LF line endings & UTF-8 config",
-      content: buildEditorConfig(),
     });
   }
 

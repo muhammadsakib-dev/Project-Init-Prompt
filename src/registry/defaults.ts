@@ -16,7 +16,7 @@ export const WIZARD_STEPS: WizardStepMeta[] = [
     title: "Project Foundation",
     shortTitle: "Foundation",
     description:
-      "Set your project slug, package manager, core framework, and backend architecture.",
+      "Set your project slug, core framework, package manager, and backend architecture.",
   },
   {
     id: "framework-cli",
@@ -24,7 +24,7 @@ export const WIZARD_STEPS: WizardStepMeta[] = [
     title: "Framework CLI Setup",
     shortTitle: "CLI Setup",
     description:
-      "Configure all official scaffold prompts together (language, styling, linter, router, cache, and AGENTS.md).",
+      "Configure language, router, and framework options with your preferred defaults locked in.",
   },
   {
     id: "ui-data",
@@ -32,24 +32,16 @@ export const WIZARD_STEPS: WizardStepMeta[] = [
     title: "UI & Data Stack",
     shortTitle: "UI & Data",
     description:
-      "Pick a compatible UI system, database ORM, state store, data fetching, forms, and schema validation.",
+      "Pick UI components, fonts, MongoDB, and optional state, data fetching, forms, or validation.",
   },
   {
     id: "features-ops",
     order: "04",
     title: "Features & Ops",
-    shortTitle: "Features & Ops",
+    shortTitle: "Features",
     description:
-      "Enable authentication, payments, Docker containers, Git hooks, testing, and deployment target.",
+      "Enable Better Auth, Stripe or SSLCommerz payments, and optional backend/monitoring add-ons.",
     optional: true,
-  },
-  {
-    id: "blueprint",
-    order: "05",
-    title: "Structure & Agent Brief",
-    shortTitle: "Structure",
-    description:
-      "Define folder layout, AGENTS.md rules, file size limits, and optional app scope merged into your 1-click prompt.",
   },
 ];
 
@@ -58,28 +50,24 @@ export const DEFAULT_SETUP_CONFIG: ProjectSetupConfig = {
   packageManager: "pnpm",
   framework: "nextjs",
   language: "ts",
-  backend: "native-fullstack",
+  backend: "frontend-only",
   tailwind: true,
   linter: "biome",
   srcDir: true,
   importAlias: "@/*",
-  includeProjectAgentsMd: true,
   nextjs: {
     router: "app",
     turbopack: true,
     cacheComponents: false,
-    reactCompiler: false,
+    reactCompiler: true,
     agentsMd: true,
     agentFeedback: false,
-    empty: false,
+    empty: true,
     disableGit: false,
   },
   reactVite: {
     router: "react-router",
     swc: true,
-  },
-  vueNuxt: {
-    pinia: true,
   },
   uiLibrary: "shadcn-ui",
   shadcn: {
@@ -101,21 +89,9 @@ export const DEFAULT_SETUP_CONFIG: ProjectSetupConfig = {
     mono: "none",
   },
   authEnabled: false,
-  authProvider: "better-auth",
-  authFeatures: ["email-password", "jwt-session", "protected-routes"],
+  authProvider: "none",
   paymentsEnabled: false,
   paymentProviders: [],
-  docker: {
-    enabled: false,
-    generateDockerfile: true,
-    generateCompose: true,
-    environment: "both",
-    multiStage: true,
-    services: [],
-  },
-  qualityTools: ["editorconfig", "typecheck"],
-  testing: "none",
-  architecturePattern: "feature-based",
   directories: [
     "components",
     "features",
@@ -126,16 +102,12 @@ export const DEFAULT_SETUP_CONFIG: ProjectSetupConfig = {
     "styles",
     "public",
   ],
-  database: "postgres-drizzle",
-  stateManagement: "zustand",
-  dataFetching: "tanstack-query",
-  formManagement: "react-hook-form",
-  schemaValidation: "zod",
+  database: "mongodb-mongoose",
+  stateManagement: "none",
+  dataFetching: "none",
+  formManagement: "none",
+  schemaValidation: "none",
   backendSecurity: true,
   pinoLogging: true,
   sentryMonitoring: false,
-  deployTarget: "vercel",
-  maxFileLines: 300,
-  appPurpose: "",
-  coreModules: "",
 };

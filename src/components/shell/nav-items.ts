@@ -1,9 +1,8 @@
 import {
   BookOpen,
-  Bot,
+  FileText,
   FolderTree,
   LayoutDashboard,
-  LayoutTemplate,
   type LucideIcon,
   SlidersHorizontal,
   SquareTerminal,
@@ -34,14 +33,8 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: "/builder",
         label: "Setup Builder",
-        description: "Configure your stack in five steps",
+        description: "Configure your stack in four steps",
         icon: SlidersHorizontal,
-      },
-      {
-        href: "/templates",
-        label: "Templates Hub",
-        description: "Curated and saved stack blueprints",
-        icon: LayoutTemplate,
       },
     ],
   },
@@ -51,14 +44,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: "/files",
         label: "Generated Files",
-        description: "Browse configs, env files, and scripts",
+        description: "Browse configs, env files, and commands",
         icon: FolderTree,
       },
       {
         href: "/prompts",
-        label: "Agent Prompts",
-        description: "Bootstrap and rules-only prompts",
-        icon: Bot,
+        label: "AGENTS.md Rules",
+        description: "Clean code base rules for AI coding agents",
+        icon: FileText,
       },
       {
         href: "/commands",

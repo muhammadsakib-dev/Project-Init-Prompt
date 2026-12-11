@@ -15,28 +15,23 @@ function buildCreateCommand(
       const n = config.nextjs;
       const flags = [
         isTs ? "--ts" : "--js",
-        config.tailwind ? "--tailwind" : "--no-tailwind",
-        config.linter === "biome"
-          ? "--biome"
-          : config.linter === "eslint"
-            ? "--eslint"
-            : "--no-linter",
+        "--tailwind",
+        "--biome",
         n.router === "api"
           ? "--api"
           : n.router === "app"
             ? "--app"
             : "--no-app",
-        config.srcDir ? "--src-dir" : "--no-src-dir",
-        n.turbopack ? "--turbopack" : "--webpack",
-        n.reactCompiler ? "--react-compiler" : "--no-react-compiler",
+        "--src-dir",
+        "--turbopack",
+        "--react-compiler",
         ...(n.router === "app"
           ? [n.cacheComponents ? "--cache-components" : "--no-cache-components"]
           : []),
-        n.agentsMd ? "--agents-md" : "--no-agents-md",
-        n.agentFeedback ? "--agent-feedback" : "--no-agent-feedback",
-        ...(n.empty ? ["--empty"] : []),
-        ...(n.disableGit ? ["--disable-git"] : []),
-        `--import-alias "${config.importAlias}"`,
+        "--agents-md",
+        "--no-agent-feedback",
+        "--empty",
+        '--import-alias "@/*"',
         `--use-${config.packageManager}`,
         "--yes",
       ].join(" ");
@@ -53,8 +48,6 @@ function buildCreateCommand(
       const sep = config.packageManager === "npm" ? " --" : "";
       return `${pm.create} vite@latest ${targetDir}${sep} --template ${tpl}`;
     }
-    case "nuxt":
-      return `${pm.dlx} nuxi@latest init ${targetDir} --packageManager ${config.packageManager} --gitInit`;
   }
 }
 
@@ -63,31 +56,18 @@ function buildBackendCommand(
   pm: PmCommandSet,
   slug: string,
 ): string {
-  const beDeps = ["express", "cors", "dotenv", "zod"];
+  const beDeps = ["express", "cors", "dotenv"];
+  if (config.schemaValidation === "zod") beDeps.push("zod");
+  if (config.schemaValidation === "valibot") beDeps.push("valibot");
   if (config.backendSecurity) beDeps.push("helmet", "express-rate-limit");
   if (config.pinoLogging) beDeps.push("pino");
   if (config.sentryMonitoring) beDeps.push("@sentry/node");
-  if (config.database === "postgres-drizzle") beDeps.push("drizzle-orm", "pg");
-  if (config.database === "postgres-prisma") beDeps.push("@prisma/client");
   if (config.database === "mongodb-mongoose") beDeps.push("mongoose");
-  if (config.authEnabled) {
-    if (config.authProvider === "better-auth") beDeps.push("better-auth");
-    if (config.authProvider === "authjs") beDeps.push("@auth/express");
-    if (config.authProvider === "clerk") beDeps.push("@clerk/express");
-    if (config.authProvider === "supabase") {
-      beDeps.push("@supabase/supabase-js");
-    }
-  }
+  if (config.authEnabled) beDeps.push("better-auth");
   if (config.paymentsEnabled) {
     if (config.paymentProviders.includes("stripe")) beDeps.push("stripe");
     if (config.paymentProviders.includes("sslcommerz")) {
       beDeps.push("sslcommerz-lts");
-    }
-    if (config.paymentProviders.includes("lemon-squeezy")) {
-      beDeps.push("@lemonsqueezy/lemonsqueezy.js");
-    }
-    if (config.paymentProviders.includes("paddle")) {
-      beDeps.push("@paddle/paddle-node-sdk");
     }
   }
 
@@ -100,10 +80,6 @@ function buildBackendCommand(
   ];
   if (config.linter === "biome") beDev.push("@biomejs/biome");
   if (config.pinoLogging) beDev.push("pino-pretty");
-  if (config.database === "postgres-drizzle") {
-    beDev.push("drizzle-kit", "@types/pg");
-  }
-  if (config.database === "postgres-prisma") beDev.push("prisma");
 
   return [
     `mkdir ${slug}/backend && cd ${slug}/backend`,
@@ -118,6 +94,7 @@ export function buildCliCommands(config: ProjectSetupConfig): {
   createCommand: string;
   installFrontendCommand: string;
   installBackendCommand: string | null;
+  manualCommandsText: string;
   runCommands: string[];
 } {
   const pm = getPmCommands(config.packageManager);
@@ -145,22 +122,19 @@ export function buildCliCommands(config: ProjectSetupConfig): {
     feLines.push(
       `${pm.dlx} shadcn@latest init -t ${tpl} -b ${config.shadcn.base} -p ${preset}${cssVarFlag} -y ${primitives}`.trim(),
     );
-  } else if (config.uiLibrary === "nuxt-ui") {
-    feLines.push(`${pm.dlx} nuxi module add ui`);
-  } else if (config.uiLibrary === "shadcn-vue") {
-    feLines.push(`${pm.dlx} shadcn-vue@latest init`);
   }
 
-  if (config.framework === "nuxt" && config.googleFont.enabled) {
-    feLines.push(`${pm.dlx} nuxi module add fonts`);
-  }
-
+  const installFrontendCommand = feLines.join("\n");
   const installBackendCommand = split
     ? buildBackendCommand(config, pm, slug)
     : null;
 
+  const manualCommandsText = installBackendCommand
+    ? `# 1. Frontend\n${installFrontendCommand}\n\n# 2. Backend (Express API)\n${installBackendCommand}`
+    : installFrontendCommand;
+
   const runCommands = [`${pm.run} dev`];
-  if (config.qualityTools.includes("typecheck") && config.language === "ts") {
+  if (config.language === "ts") {
     runCommands.push(`${pm.dlx} tsc --noEmit`);
   }
   if (config.linter === "biome") {
@@ -168,14 +142,12 @@ export function buildCliCommands(config: ProjectSetupConfig): {
   } else if (config.linter === "eslint") {
     runCommands.push(`${pm.run} lint`);
   }
-  if (config.docker.enabled && config.docker.generateCompose) {
-    runCommands.push("docker compose up --build");
-  }
 
   return {
     createCommand: createLine,
-    installFrontendCommand: feLines.join("\n"),
+    installFrontendCommand,
     installBackendCommand,
+    manualCommandsText,
     runCommands,
   };
 }

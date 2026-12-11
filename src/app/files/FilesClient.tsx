@@ -1,21 +1,13 @@
 "use client";
 
-import { FolderDown, Search, SlidersHorizontal } from "lucide-react";
+import { Check, Copy, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CodePreview, PageHeader, StackBadgeList } from "@/components";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useBuilderOutput } from "@/lib/builder-workspace";
-import {
-  exportAllInOneToDirectory,
-  isDirectoryPickerSupported,
-} from "@/lib/folder-export";
-import {
-  buildAllInOneScript,
-  generateAuthSecret,
-} from "@/lib/installer-scripts";
-import { toast } from "@/lib/toast";
+import { useCopyAction } from "@/lib/clipboard";
 import type { GeneratedFileItem } from "@/types";
 import { FileTree } from "./components";
 
@@ -23,16 +15,29 @@ export function FilesClient() {
   const { config, output } = useBuilderOutput();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string>("");
-  const [isExporting, setIsExporting] = useState(false);
+
+  const { copyState, triggerCopy } = useCopyAction(
+    output.manualCommandsText,
+    undefined,
+    "Manual commands copied",
+  );
 
   const allFiles = useMemo<GeneratedFileItem[]>(() => {
     const items: GeneratedFileItem[] = [
+      {
+        id: "manual-commands",
+        path: "manual-commands.sh",
+        label: "manual-commands.sh",
+        language: "bash",
+        description: "Step-by-step manual terminal commands for your stack",
+        content: output.manualCommandsText,
+      },
       ...output.directAgentsFiles.map((file) => ({
         id: file.id,
         path: file.filename,
         label: file.filename,
         language: "markdown",
-        description: "Project-specific coding agent rules and conventions",
+        description: "Project-specific clean code rules for AI coding agents",
         content: file.content,
       })),
       ...output.configFiles,
@@ -47,7 +52,7 @@ export function FilesClient() {
         path,
         label: path,
         language: "dotenv",
-        description: "Frontend environment variables template",
+        description: "Frontend / app environment variables template",
         content: output.frontendEnvExample,
       });
     }
@@ -63,39 +68,17 @@ export function FilesClient() {
       });
     }
 
-    items.push(
-      {
-        id: "script-powershell",
-        path: "installer/setup-all.ps1",
-        label: "installer/setup-all.ps1",
-        language: "powershell",
-        description: "Automated Windows PowerShell setup script",
-        content: buildAllInOneScript(config, output, "powershell", {
-          fromInstallerFolder: false,
-        }),
-      },
-      {
-        id: "script-bash",
-        path: "installer/setup-all.sh",
-        label: "installer/setup-all.sh",
-        language: "bash",
-        description: "Automated macOS / Linux Bash setup script",
-        content: buildAllInOneScript(config, output, "bash", {
-          fromInstallerFolder: false,
-        }),
-      },
-      {
-        id: "folder-blueprint",
-        path: "docs/folder-structure.txt",
-        label: "docs/folder-structure.txt",
-        language: "tree",
-        description: "Planned workspace directory tree",
-        content: output.folderTree,
-      },
-    );
+    items.push({
+      id: "folder-blueprint",
+      path: "docs/folder-structure.txt",
+      label: "docs/folder-structure.txt",
+      language: "tree",
+      description: "Planned workspace directory tree",
+      content: output.folderTree,
+    });
 
     return items;
-  }, [config, output]);
+  }, [output]);
 
   const filteredFiles = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -112,42 +95,12 @@ export function FilesClient() {
     filteredFiles[0] ??
     null;
 
-  const handleExportFolder = async () => {
-    setIsExporting(true);
-    try {
-      const hasSecret =
-        Boolean(output.frontendEnvExample?.includes('SECRET=""')) ||
-        Boolean(output.backendEnvExample?.includes('SECRET=""'));
-      const result = await exportAllInOneToDirectory(
-        config,
-        output,
-        hasSecret ? generateAuthSecret() : null,
-      );
-      toast("Installer bundle saved", {
-        description: `${result.fileCount} files written to ${result.parentName}/${result.bundleFolder}`,
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Export failed";
-      if (!msg.toLowerCase().includes("abort")) {
-        toast("Could not save folder", {
-          variant: "error",
-          description:
-            msg === "UNSUPPORTED_BROWSER"
-              ? "File System Access API is not supported in this browser."
-              : msg,
-        });
-      }
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Outputs"
         title="Generated Files"
-        description={`Inspect every configuration file, environment template, AGENTS.md, and setup script generated for ${config.projectName}.`}
+        description={`Inspect manual commands, AGENTS.md clean-code rules, config files, and .env.example for ${config.projectName}.`}
         actions={
           <>
             <Button
@@ -160,14 +113,15 @@ export function FilesClient() {
               <SlidersHorizontal className="size-3.5" aria-hidden="true" />
               <span>Edit stack</span>
             </Button>
-            <Button
-              size="lg"
-              onClick={handleExportFolder}
-              disabled={isExporting || !isDirectoryPickerSupported()}
-              className="gap-1.5"
-            >
-              <FolderDown className="size-4" aria-hidden="true" />
-              <span>{isExporting ? "Saving…" : "Export folder"}</span>
+            <Button size="lg" onClick={triggerCopy} className="gap-1.5">
+              {copyState === "copied" ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4" aria-hidden="true" />
+              )}
+              <span>
+                {copyState === "copied" ? "Copied" : "Copy manual commands"}
+              </span>
             </Button>
           </>
         }

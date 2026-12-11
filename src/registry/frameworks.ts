@@ -60,8 +60,7 @@ export interface FrameworkMeta {
   id: FrameworkId;
   label: string;
   tagline: string;
-  ecosystem: "react" | "vue";
-  supportsNativeFullstack: boolean;
+  ecosystem: "react";
   supportsJs: boolean;
   supportsTailwind: boolean;
   supportsSrcDir: boolean;
@@ -75,7 +74,6 @@ export const FRAMEWORKS: FrameworkMeta[] = [
     label: "Next.js",
     tagline: "App Router, Server Components, Cache Components & Route Handlers",
     ecosystem: "react",
-    supportsNativeFullstack: true,
     supportsJs: true,
     supportsTailwind: true,
     supportsSrcDir: true,
@@ -87,22 +85,10 @@ export const FRAMEWORKS: FrameworkMeta[] = [
     label: "React (Vite)",
     tagline: "Fast client-side SPA with Vite, SWC & TypeScript",
     ecosystem: "react",
-    supportsNativeFullstack: false,
     supportsJs: true,
     supportsTailwind: true,
     supportsSrcDir: true,
     createSummary: "create-vite@latest",
-  },
-  {
-    id: "nuxt",
-    label: "Nuxt.js",
-    tagline: "Full-stack Vue framework with Nitro server routes & auto-imports",
-    ecosystem: "vue",
-    supportsNativeFullstack: true,
-    supportsJs: true,
-    supportsTailwind: true,
-    supportsSrcDir: true,
-    createSummary: "nuxi@latest init",
   },
 ];
 
@@ -116,12 +102,6 @@ export const BACKEND_ARCHITECTURES: {
     id: "frontend-only",
     label: "Frontend-Only",
     description: "Static pages, SPAs, or client-side browser persistence only.",
-  },
-  {
-    id: "native-fullstack",
-    label: "Native Full-Stack",
-    description:
-      "Framework built-in API routes, server actions, and DB integration.",
     recommended: true,
   },
   {

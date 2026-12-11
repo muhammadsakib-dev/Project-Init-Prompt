@@ -1,4 +1,4 @@
-import type { ProjectSetupConfig, WizardStepId } from "./builder";
+import type { WizardStepId } from "./builder";
 
 export interface CompatibilityIssue {
   id: string;
@@ -37,14 +37,6 @@ export interface DirectAgentsFile {
   content: string;
 }
 
-export interface FeaturePromptItem {
-  id: string;
-  label: string;
-  description: string;
-  filename: string;
-  content: string;
-}
-
 export interface DailyCommandRow {
   id: string;
   task: string;
@@ -58,6 +50,7 @@ export interface GeneratedBuilderOutput {
   createCommand: string;
   installFrontendCommand: string;
   installBackendCommand: string | null;
+  manualCommandsText: string;
   runCommands: string[];
   dailyCommands: DailyCommandRow[];
   configFiles: GeneratedFileItem[];
@@ -65,28 +58,6 @@ export interface GeneratedBuilderOutput {
   backendEnvExample: string | null;
   folderTree: string;
   directoryGuide: DirectoryPurposeItem[];
-  agentMasterPrompt: string;
-  agentRulesOnlyPrompt: string;
   directAgentsFiles: DirectAgentsFile[];
-  featurePrompts: FeaturePromptItem[];
   verifiedPackages: PackageRegistryMeta[];
-}
-
-export interface ProjectTemplateItem {
-  id: string;
-  order: string;
-  name: string;
-  category: "fullstack" | "frontend" | "saas" | "backend-api";
-  summary: string;
-  description: string;
-  recommended?: boolean;
-  config: ProjectSetupConfig;
-}
-
-export interface SavedUserTemplate {
-  id: string;
-  name: string;
-  summary: string;
-  createdAt: string;
-  config: ProjectSetupConfig;
 }

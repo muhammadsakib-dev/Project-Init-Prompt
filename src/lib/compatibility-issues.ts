@@ -1,43 +1,9 @@
-import type {
-  CompatibilityIssue,
-  ProjectSetupConfig,
-  QualityToolId,
-} from "@/types";
+import type { CompatibilityIssue, ProjectSetupConfig } from "@/types";
 
 export function detectCompatibilityIssues(
   config: ProjectSetupConfig,
 ): CompatibilityIssue[] {
   const issues: CompatibilityIssue[] = [];
-  const hasTool = (tool: QualityToolId) => config.qualityTools.includes(tool);
-
-  if ((hasTool("lint-staged") || hasTool("commitlint")) && !hasTool("husky")) {
-    issues.push({
-      id: "git-hooks-need-husky",
-      severity: "warning",
-      step: "features-ops",
-      title: "Git Hooks Require Husky",
-      detail:
-        "lint-staged and commitlint rely on Husky hooks to execute automatically on commit.",
-      suggestion: "Enable Husky alongside lint-staged or commitlint.",
-    });
-  }
-
-  if (
-    config.authEnabled &&
-    config.authFeatures.includes("db-adapter") &&
-    config.database === "none"
-  ) {
-    issues.push({
-      id: "auth-db-missing",
-      severity: "warning",
-      step: "ui-data",
-      title: "Auth DB Adapter Needs a Database",
-      detail:
-        "Database Adapter is selected in Auth features while Database is set to None.",
-      suggestion:
-        "Choose PostgreSQL or MongoDB in UI & Data, or uncheck Database Adapter.",
-    });
-  }
 
   if (
     config.paymentsEnabled &&
@@ -55,17 +21,17 @@ export function detectCompatibilityIssues(
   }
 
   if (
-    config.docker.enabled &&
-    config.docker.generateCompose &&
-    config.docker.services.length === 0
+    config.framework === "react-vite" &&
+    config.backend === "frontend-only" &&
+    (config.paymentsEnabled || config.authEnabled)
   ) {
     issues.push({
-      id: "compose-no-services",
+      id: "vite-server-features",
       severity: "info",
-      step: "features-ops",
-      title: "Docker Compose Without Backing Services",
+      step: "foundation",
+      title: "Server Endpoints Needed for Auth / Payments",
       detail:
-        "docker-compose.yml will define only your application container until Postgres, MongoDB, or Redis is selected.",
+        "React (Vite) Frontend-Only has no built-in server routes; pair Separate Express.js API for Better Auth and webhook secrets.",
     });
   }
 

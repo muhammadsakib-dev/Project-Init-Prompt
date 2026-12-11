@@ -2,11 +2,17 @@
 
 import { useCallback, useMemo } from "react";
 import { generateBuilderOutput } from "@/lib/generators";
+import { reconcileSetupConfig } from "@/lib/reconcile-config";
 import { useStoredState } from "@/lib/storage";
 import { DEFAULT_SETUP_CONFIG } from "@/registry";
-import type { ProjectSetupConfig, WizardStepId } from "@/types";
+import type {
+  DatabaseId,
+  PaymentProviderId,
+  ProjectSetupConfig,
+  WizardStepId,
+} from "@/types";
 
-export const BUILDER_STORAGE_KEY = "prompt-hub.builder.v3";
+export const BUILDER_STORAGE_KEY = "prompt-hub.builder.v4";
 
 export interface BuilderWorkspaceState {
   config: ProjectSetupConfig;
@@ -19,37 +25,68 @@ const DEFAULT_WORKSPACE: BuilderWorkspaceState = {
   step: "foundation",
 };
 
+const VALID_STEPS = new Set<WizardStepId>([
+  "foundation",
+  "framework-cli",
+  "ui-data",
+  "features-ops",
+  "summary",
+]);
+
 function normalizeWorkspace(raw: BuilderWorkspaceState): BuilderWorkspaceState {
+  const rawFw = raw.config?.framework as string | undefined;
+  const framework =
+    rawFw === "nextjs" || rawFw === "react-vite"
+      ? rawFw
+      : DEFAULT_SETUP_CONFIG.framework;
+  const rawBackend = raw.config?.backend as string | undefined;
+  const backend =
+    rawBackend === "frontend-only" || rawBackend === "express-ts"
+      ? rawBackend
+      : DEFAULT_SETUP_CONFIG.backend;
+  const rawDb = raw.config?.database as string | undefined;
+  const database: DatabaseId =
+    rawDb === "none" || rawDb === "mongodb-mongoose"
+      ? rawDb
+      : DEFAULT_SETUP_CONFIG.database;
+  const rawPayments = Array.isArray(raw.config?.paymentProviders)
+    ? raw.config.paymentProviders.filter(
+        (p): p is PaymentProviderId => p === "stripe" || p === "sslcommerz",
+      )
+    : DEFAULT_SETUP_CONFIG.paymentProviders;
+
+  const step = VALID_STEPS.has(raw.step) ? raw.step : "foundation";
+
+  const merged: ProjectSetupConfig = {
+    ...DEFAULT_SETUP_CONFIG,
+    ...raw.config,
+    framework,
+    backend,
+    database,
+    paymentProviders: rawPayments,
+    tailwind: true,
+    nextjs: {
+      ...DEFAULT_SETUP_CONFIG.nextjs,
+      ...raw.config?.nextjs,
+    },
+    reactVite: {
+      ...DEFAULT_SETUP_CONFIG.reactVite,
+      ...raw.config?.reactVite,
+    },
+    shadcn: {
+      ...DEFAULT_SETUP_CONFIG.shadcn,
+      ...raw.config?.shadcn,
+    },
+    googleFont: {
+      ...DEFAULT_SETUP_CONFIG.googleFont,
+      ...raw.config?.googleFont,
+    },
+  };
+
   return {
     ...raw,
-    config: {
-      ...DEFAULT_SETUP_CONFIG,
-      ...raw.config,
-      nextjs: {
-        ...DEFAULT_SETUP_CONFIG.nextjs,
-        ...raw.config?.nextjs,
-      },
-      reactVite: {
-        ...DEFAULT_SETUP_CONFIG.reactVite,
-        ...raw.config?.reactVite,
-      },
-      vueNuxt: {
-        ...DEFAULT_SETUP_CONFIG.vueNuxt,
-        ...raw.config?.vueNuxt,
-      },
-      shadcn: {
-        ...DEFAULT_SETUP_CONFIG.shadcn,
-        ...raw.config?.shadcn,
-      },
-      googleFont: {
-        ...DEFAULT_SETUP_CONFIG.googleFont,
-        ...raw.config?.googleFont,
-      },
-      docker: {
-        ...DEFAULT_SETUP_CONFIG.docker,
-        ...raw.config?.docker,
-      },
-    },
+    step,
+    config: reconcileSetupConfig(merged, {}).config,
   };
 }
 
@@ -83,18 +120,11 @@ export function useBuilderWorkspace() {
     [setStored],
   );
 
-  const loadConfig = useCallback(
-    (config: ProjectSetupConfig, step: WizardStepId = "framework-cli") => {
-      setWorkspace({ config, step });
-    },
-    [setWorkspace],
-  );
-
   const resetWorkspace = useCallback(() => {
     setStored(DEFAULT_WORKSPACE);
   }, [setStored]);
 
-  return { workspace, setWorkspace, loadConfig, resetWorkspace };
+  return { workspace, setWorkspace, resetWorkspace };
 }
 
 export function useBuilderOutput() {

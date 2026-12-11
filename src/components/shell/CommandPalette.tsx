@@ -8,11 +8,7 @@ import { onOpenCommandPalette } from "@/lib/ui-preferences";
 import { cn } from "@/lib/utils";
 import { type PaletteCommand, usePaletteCommands } from "./palette-commands";
 
-const GROUP_ORDER: PaletteCommand["group"][] = [
-  "Navigate",
-  "Actions",
-  "Templates",
-];
+const GROUP_ORDER: PaletteCommand["group"][] = ["Navigate", "Actions"];
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -113,7 +109,7 @@ export function CommandPalette() {
                 setActiveIndex(0);
               }}
               onKeyDown={handleInputKey}
-              placeholder="Type a command, page, or template…"
+              placeholder="Type a command or page…"
               className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             <Kbd>Esc</Kbd>

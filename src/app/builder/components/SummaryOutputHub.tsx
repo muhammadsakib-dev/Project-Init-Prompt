@@ -1,26 +1,9 @@
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  BookmarkPlus,
-  Check,
-  Share2,
-} from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, ArrowLeft, Check, Share2 } from "lucide-react";
 import { StackBadgeList } from "@/components";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCopyAction } from "@/lib/clipboard";
 import { encodeStackSearchParams } from "@/lib/stack-url";
@@ -31,23 +14,17 @@ import type {
 } from "@/types";
 import { ConfigFilesPanel } from "./ConfigFilesPanel";
 import { DailyCommandsPanel } from "./DailyCommandsPanel";
-import { OneClickLaunchpad } from "./OneClickLaunchpad";
+import { ManualSetupOutput } from "./ManualSetupOutput";
 
 export function SummaryOutputHub({
   config,
   output,
   onBackToWizard,
-  onSaveTemplate,
 }: {
   config: ProjectSetupConfig;
   output: GeneratedBuilderOutput;
   onBackToWizard: (step?: WizardStepId) => void;
-  onSaveTemplate: (name: string) => void;
 }) {
-  const [tplName, setTplName] = useState(config.projectName);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [savedNotice, setSavedNotice] = useState(false);
-
   const shareUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/builder?${encodeStackSearchParams(config)}&view=summary`
@@ -61,14 +38,6 @@ export function SummaryOutputHub({
     (output.frontendEnvExample ? 1 : 0) +
     (output.backendEnvExample ? 1 : 0);
 
-  const handleSaveSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSaveTemplate(tplName);
-    setDialogOpen(false);
-    setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 2600);
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-5">
@@ -77,14 +46,14 @@ export function SummaryOutputHub({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onBackToWizard("blueprint")}
+              onClick={() => onBackToWizard("features-ops")}
               className="gap-1.5"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>Edit Configuration</span>
             </Button>
             <h2 className="text-lg font-semibold text-foreground">
-              {config.projectName} — Ready to Launch
+              {config.projectName} — Manual Commands &amp; AGENTS.md
             </h2>
           </div>
 
@@ -105,39 +74,6 @@ export function SummaryOutputHub({
             )}
             <span>{shareState === "copied" ? "Link Copied" : "Share URL"}</span>
           </Button>
-
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger
-              render={
-                <Button variant="secondary" size="sm" className="gap-1.5">
-                  <BookmarkPlus className="size-3.5" aria-hidden="true" />
-                  <span>
-                    {savedNotice ? "Saved to Templates" : "Save as Template"}
-                  </span>
-                </Button>
-              }
-            />
-            <DialogContent>
-              <form onSubmit={handleSaveSubmit} className="space-y-4">
-                <DialogHeader>
-                  <DialogTitle>Save Configuration to Templates</DialogTitle>
-                  <DialogDescription>
-                    Saves this complete stack locally in your browser so you can
-                    export or reload it anytime on /templates.
-                  </DialogDescription>
-                </DialogHeader>
-                <Input
-                  value={tplName}
-                  onChange={(e) => setTplName(e.target.value)}
-                  placeholder="My Production SaaS Stack"
-                  autoFocus
-                />
-                <DialogFooter>
-                  <Button type="submit">Save Template</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
 
@@ -164,15 +100,15 @@ export function SummaryOutputHub({
         </Alert>
       ) : null}
 
-      <OneClickLaunchpad config={config} output={output} />
+      <ManualSetupOutput output={output} />
 
       <Tabs defaultValue="files" className="space-y-4">
         <TabsList className="h-auto flex-wrap justify-start gap-1 bg-muted/80 p-1">
           <TabsTrigger value="files" className="px-3 py-1.5">
-            Inspect Files ({totalInspectFiles})
+            Config &amp; Env Files ({totalInspectFiles})
           </TabsTrigger>
           <TabsTrigger value="daily" className="px-3 py-1.5">
-            Daily Commands & Day-2 Prompts
+            Daily Commands
           </TabsTrigger>
         </TabsList>
 

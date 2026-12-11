@@ -101,7 +101,7 @@ export function CommandsClient() {
       <PageHeader
         eyebrow="Outputs"
         title="Daily Commands"
-        description={`Terminal commands tailored to ${config.projectName} (${config.packageManager}, ${config.linter}, ${config.deployTarget}).`}
+        description={`Terminal commands tailored to ${config.projectName} (${config.packageManager}, ${config.linter}).`}
         actions={
           <Button
             variant="outline"

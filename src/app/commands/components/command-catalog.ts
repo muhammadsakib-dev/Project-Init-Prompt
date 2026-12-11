@@ -1,13 +1,7 @@
 import { getPmCommands } from "@/lib/generators/pm-helpers";
 import type { ProjectSetupConfig } from "@/types";
 
-export type CommandCategory =
-  | "Development"
-  | "Build"
-  | "Lint & Format"
-  | "Testing"
-  | "Git"
-  | "Deployment";
+export type CommandCategory = "Development" | "Build" | "Lint & Format" | "Git";
 
 export interface TerminalCommandItem {
   id: string;
@@ -22,9 +16,7 @@ export const COMMAND_CATEGORIES: CommandCategory[] = [
   "Development",
   "Build",
   "Lint & Format",
-  "Testing",
   "Git",
-  "Deployment",
 ];
 
 export function buildCategorizedCommands(
@@ -58,36 +50,6 @@ export function buildCategorizedCommands(
       description: "Run TypeScript API with live reload and .env loading.",
       command: `${pm.dlx} tsx watch --env-file=.env src/server.ts`,
       scope: "backend/",
-    });
-  }
-
-  if (config.database === "postgres-drizzle") {
-    items.push({
-      id: "dev-drizzle-push",
-      category: "Development",
-      title: "Push Drizzle schema",
-      description: "Sync schema changes to PostgreSQL.",
-      command: `${pm.dlx} drizzle-kit push`,
-      scope: split ? "backend/" : undefined,
-    });
-  } else if (config.database === "postgres-prisma") {
-    items.push({
-      id: "dev-prisma-migrate",
-      category: "Development",
-      title: "Run Prisma dev migration",
-      description: "Create and apply a local Prisma migration.",
-      command: `${pm.dlx} prisma migrate dev`,
-      scope: split ? "backend/" : undefined,
-    });
-  }
-
-  if (config.docker.enabled && config.docker.generateCompose) {
-    items.push({
-      id: "dev-docker",
-      category: "Development",
-      title: "Start Docker Compose stack",
-      description: "Boot local containers defined in docker-compose.yml.",
-      command: "docker compose up --build",
     });
   }
 
@@ -161,45 +123,6 @@ export function buildCategorizedCommands(
     });
   }
 
-  if (config.testing === "vitest" || config.testing === "both") {
-    items.push(
-      {
-        id: "test-vitest",
-        category: "Testing",
-        title: "Run unit tests (Vitest)",
-        description: "Execute unit and component tests once.",
-        command: `${pm.dlx} vitest run`,
-      },
-      {
-        id: "test-vitest-watch",
-        category: "Testing",
-        title: "Vitest watch mode",
-        description: "Re-run affected unit tests on file save.",
-        command: `${pm.dlx} vitest`,
-      },
-    );
-  }
-
-  if (config.testing === "playwright" || config.testing === "both") {
-    items.push({
-      id: "test-playwright",
-      category: "Testing",
-      title: "Run E2E tests (Playwright)",
-      description: "Run headless browser end-to-end tests.",
-      command: `${pm.dlx} playwright test`,
-    });
-  }
-
-  if (config.testing === "none") {
-    items.push({
-      id: "test-verify",
-      category: "Testing",
-      title: "Verify build & types",
-      description: "No test runner selected; run type-check to verify changes.",
-      command: `${pm.dlx} tsc --noEmit`,
-    });
-  }
-
   items.push(
     {
       id: "git-status",
@@ -223,40 +146,6 @@ export function buildCategorizedCommands(
       command: "git diff --stat",
     },
   );
-
-  if (config.deployTarget === "vercel") {
-    items.push({
-      id: "deploy-vercel",
-      category: "Deployment",
-      title: "Deploy to Vercel",
-      description: "Trigger a production deployment via Vercel CLI.",
-      command: "vercel --prod",
-    });
-  } else if (config.deployTarget === "cloudflare") {
-    items.push({
-      id: "deploy-cf",
-      category: "Deployment",
-      title: "Deploy with Wrangler",
-      description: "Publish build output to Cloudflare.",
-      command: `${pm.dlx} wrangler deploy`,
-    });
-  } else if (config.deployTarget === "netlify") {
-    items.push({
-      id: "deploy-netlify",
-      category: "Deployment",
-      title: "Deploy to Netlify",
-      description: "Ship production build with Netlify CLI.",
-      command: `${pm.dlx} netlify deploy --prod`,
-    });
-  } else {
-    items.push({
-      id: "deploy-docker",
-      category: "Deployment",
-      title: "Build production Docker image",
-      description: "Build tagged container image for VPS deployment.",
-      command: `docker build -t ${config.projectName}:latest .`,
-    });
-  }
 
   return items;
 }

@@ -12,7 +12,7 @@ export function DocsClient() {
       <PageHeader
         eyebrow="Resources"
         title="Documentation"
-        description="Reference guide for Prompt Hub’s workflow, output generators, folder export, and browser-only persistence."
+        description="Reference guide for Prompt Hub’s 4-step workflow, manual setup commands, AGENTS.md clean-code rules, and browser-only persistence."
         actions={
           <Button
             size="lg"
@@ -35,10 +35,13 @@ export function DocsClient() {
               Overview
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Prompt Hub is a frontend-only developer workbench. Every stack
-              preset, compatibility rule, config file, shell script, and AI
-              agent prompt is computed deterministically in the browser with no
-              backend, database, or external API calls.
+              Prompt Hub is a frontend-only developer workbench. Every manual
+              CLI command, config file, and{" "}
+              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
+                AGENTS.md
+              </code>{" "}
+              clean-code rule file is computed deterministically in your browser
+              with no backend or external API calls.
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
               Changes made in the{" "}
@@ -51,7 +54,7 @@ export function DocsClient() {
               </Link>
               ,{" "}
               <Link href="/prompts" className="text-primary hover:underline">
-                Agent Prompts
+                AGENTS.md Rules
               </Link>
               , and{" "}
               <Link href="/commands" className="text-primary hover:underline">
@@ -66,43 +69,49 @@ export function DocsClient() {
             className="scroll-mt-20 space-y-3 border-t border-border pt-8"
           >
             <h2 className="text-lg font-semibold tracking-tight text-foreground">
-              5-Step Workflow
+              4-Step Workflow
             </h2>
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
               <li>
                 <strong className="font-medium text-foreground">
                   Foundation:
                 </strong>{" "}
-                Project slug, package manager (pnpm, npm, yarn, bun), core
-                framework (Next.js, React Vite, Nuxt), and backend mode.
+                Project slug, core framework (Next.js or React Vite), package
+                manager (pnpm, npm, yarn, bun), and backend architecture.
               </li>
               <li>
                 <strong className="font-medium text-foreground">
                   Framework CLI Setup:
                 </strong>{" "}
-                Official scaffold flags, language, Tailwind CSS, linter, source
-                directory, and import alias.
+                Language, router mode, and Cache Components — with Tailwind CSS,
+                Biome, React Compiler, Turbopack, Empty Starter, Git init,{" "}
+                <code className="rounded bg-elevated px-1 py-0.5 text-xs text-foreground">
+                  src/
+                </code>
+                ,{" "}
+                <code className="rounded bg-elevated px-1 py-0.5 text-xs text-foreground">
+                  @/*
+                </code>
+                , and{" "}
+                <code className="rounded bg-elevated px-1 py-0.5 text-xs text-foreground">
+                  AGENTS.md
+                </code>{" "}
+                pre-configured by default for Next.js.
               </li>
               <li>
                 <strong className="font-medium text-foreground">
                   UI &amp; Data Stack:
                 </strong>{" "}
-                Framework-compatible UI library, database ORM, state store, data
-                fetching, forms, and schema validation.
+                UI library, optional Google Fonts, MongoDB + Mongoose (default),
+                and opt-in toggles for State Management, Data Fetching, Forms,
+                and Schema Validation.
               </li>
               <li>
                 <strong className="font-medium text-foreground">
                   Features &amp; Ops:
                 </strong>{" "}
-                Optional auth, payment gateways, Docker files, quality tools,
-                testing, observability, and deploy target.
-              </li>
-              <li>
-                <strong className="font-medium text-foreground">
-                  Structure &amp; Agent Brief:
-                </strong>{" "}
-                Architecture pattern, folders, AGENTS.md rules, file-line cap,
-                and optional app scope.
+                Better Auth (On/Off), Stripe and SSLCommerz payment gateways,
+                and optional Express security/logging/monitoring add-ons.
               </li>
             </ol>
           </section>
@@ -112,60 +121,19 @@ export function DocsClient() {
             className="scroll-mt-20 space-y-3 border-t border-border pt-8"
           >
             <h2 className="text-lg font-semibold tracking-tight text-foreground">
-              Prompts &amp; Scripts
+              Manual Commands &amp; AGENTS.md
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Use{" "}
+              Copy the generated{" "}
               <strong className="font-medium text-foreground">
-                Full Bootstrap Prompt
+                Manual Commands
               </strong>{" "}
-              in a fresh workspace so an AI coding agent executes the scaffold
-              CLI, installs dependencies, creates directories, and writes
-              configs in one pass. Use{" "}
-              <strong className="font-medium text-foreground">
-                Structure &amp; Rules Only
-              </strong>{" "}
-              when applying conventions to an existing repository.
-            </p>
-            <CodeBlock
-              label="Running a generated script locally"
-              language="bash"
-              variant="command"
-              content={`# Windows (PowerShell)\npowershell -ExecutionPolicy Bypass -File ./setup-all.ps1\n\n# macOS / Linux (Bash)\nbash ./setup-all.sh`}
-            />
-          </section>
-
-          <section
-            id="folder-export"
-            className="scroll-mt-20 space-y-3 border-t border-border pt-8"
-          >
-            <h2 className="text-lg font-semibold tracking-tight text-foreground">
-              Folder Bundle Export
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              In Chromium-based browsers supporting the File System Access API,
-              Prompt Hub can write a self-contained{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                &lt;project-slug&gt;-installer/
-              </code>{" "}
-              folder directly to disk containing{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                run-setup.bat
-              </code>
-              ,{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                setup-all.ps1
-              </code>
-              ,{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                setup-all.sh
-              </code>
-              , and all generated starter files. Auth secrets are generated
-              locally via{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                crypto.getRandomValues
-              </code>
-              .
+              to run each scaffold and package install directly in your
+              terminal. Then copy{" "}
+              <strong className="font-medium text-foreground">AGENTS.md</strong>{" "}
+              into your project root so coding agents always follow clean-code
+              base rules (300-line file limit, strict typing, zero dead code,
+              framework conventions, and official-docs-first practices).
             </p>
           </section>
 
@@ -177,18 +145,9 @@ export function DocsClient() {
               Auto-Reconciliation
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Switching core options automatically reconciles incompatible
-              downstream choices—for example, switching from Next.js to React
-              (Vite) adjusts{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                native-fullstack
-              </code>{" "}
-              to{" "}
-              <code className="rounded bg-elevated px-1.5 py-0.5 text-xs text-foreground">
-                frontend-only
-              </code>{" "}
-              and updates framework-specific UI, state, and form libraries. An
-              Undo banner lets you revert any automatic adjustment in one click.
+              Switching core options automatically keeps downstream settings
+              valid — for example, switching to Next.js locks in your mandatory
+              CLI defaults and adjusts CSS paths automatically.
             </p>
           </section>
 
@@ -200,13 +159,13 @@ export function DocsClient() {
               Local Storage &amp; Shareable URLs
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Your workspace and saved templates stay on your device:
+              Your workspace stays on your device:
             </p>
             <CodeBlock
               label="Browser storage keys"
               language="ini"
               variant="command"
-              content={`prompt-hub-theme              = "prompt-light" | "prompt-dark"\nprompt-hub.builder.v3         = { config, step, updatedAt }\nprompt-hub.user-templates.v1  = { items: SavedUserTemplate[] } (max 24)\nprompt-hub.ui.v1              = { sidebarCollapsed }`}
+              content={`prompt-hub-theme       = "prompt-light" | "prompt-dark"\nprompt-hub.builder.v4  = { config, step, updatedAt }\nprompt-hub.ui.v1       = { sidebarCollapsed }`}
             />
             <p className="text-sm leading-relaxed text-muted-foreground">
               Shareable links encode your configuration as base64url in{" "}

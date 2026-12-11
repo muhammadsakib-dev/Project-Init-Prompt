@@ -5,9 +5,8 @@ import { cn } from "@/lib/utils";
 
 export const DOC_SECTIONS = [
   { id: "overview", label: "Overview" },
-  { id: "workflow", label: "5-Step Workflow" },
-  { id: "outputs", label: "Prompts & Scripts" },
-  { id: "folder-export", label: "Folder Bundle Export" },
+  { id: "workflow", label: "4-Step Workflow" },
+  { id: "outputs", label: "Manual Commands & AGENTS.md" },
   { id: "reconciliation", label: "Auto-Reconciliation" },
   { id: "persistence", label: "Local Storage & URLs" },
   { id: "shortcuts", label: "Keyboard Shortcuts" },

@@ -57,48 +57,5 @@ export function buildDailyCommands(
     });
   }
 
-  if (config.database === "postgres-drizzle") {
-    rows.push({
-      id: "db-push",
-      task: "Drizzle push & studio",
-      frontendCommand: split ? "—" : `${pm.dlx} drizzle-kit push`,
-      backendCommand: split ? `${pm.dlx} drizzle-kit push` : null,
-    });
-  } else if (config.database === "postgres-prisma") {
-    rows.push({
-      id: "db-migrate",
-      task: "Prisma migrate dev",
-      frontendCommand: split ? "—" : `${pm.dlx} prisma migrate dev`,
-      backendCommand: split ? `${pm.dlx} prisma migrate dev` : null,
-    });
-  }
-
-  if (config.testing === "vitest" || config.testing === "both") {
-    rows.push({
-      id: "test-unit",
-      task: "Run unit tests (Vitest)",
-      frontendCommand: `${pm.dlx} vitest run`,
-      backendCommand: null,
-    });
-  }
-
-  if (config.testing === "playwright" || config.testing === "both") {
-    rows.push({
-      id: "test-e2e",
-      task: "Run E2E tests (Playwright)",
-      frontendCommand: `${pm.dlx} playwright test`,
-      backendCommand: null,
-    });
-  }
-
-  if (config.docker.enabled && config.docker.generateCompose) {
-    rows.push({
-      id: "docker",
-      task: "Start Docker Compose stack",
-      frontendCommand: "docker compose up --build",
-      backendCommand: null,
-    });
-  }
-
   return rows;
 }

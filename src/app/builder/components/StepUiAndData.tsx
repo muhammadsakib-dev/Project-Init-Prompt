@@ -2,14 +2,11 @@
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SetupConfigPatch } from "@/lib/reconcile-config";
 import {
   DATA_FETCHING_OPTIONS,
   FORM_OPTIONS,
-  getCompatibleDatabases,
   getCompatibleUiLibraries,
   getFrameworkMeta,
   SHADCN_BASES,
@@ -41,16 +38,6 @@ export function StepUiAndData({
     config.framework,
     config.tailwind,
   );
-  const databases = getCompatibleDatabases(config.backend);
-  const states = STATE_OPTIONS.filter((opt) =>
-    opt.ecosystems.includes(fw.ecosystem),
-  );
-  const fetchers = DATA_FETCHING_OPTIONS.filter((opt) =>
-    opt.ecosystems.includes(fw.ecosystem),
-  );
-  const forms = FORM_OPTIONS.filter((opt) =>
-    opt.ecosystems.includes(fw.ecosystem),
-  );
 
   const togglePrimitive = (name: string) => {
     const current = config.shadcn.starterPrimitives;
@@ -62,25 +49,6 @@ export function StepUiAndData({
 
   return (
     <div className="space-y-6">
-      {!config.tailwind ? (
-        <Alert>
-          <AlertTitle>Tailwind CSS is disabled</AlertTitle>
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span>
-              Enable Tailwind CSS to unlock shadcn/ui, HeroUI, Nuxt UI, and
-              daisyUI.
-            </span>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onPatch({ tailwind: true })}
-            >
-              Enable Tailwind CSS
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
       <SingleSelectGrid
         label={`UI Library (${fw.label})`}
         value={config.uiLibrary}
@@ -223,46 +191,102 @@ export function StepUiAndData({
 
       <GoogleFontSection config={config} onPatch={onPatch} />
 
-      <SingleSelectGrid
-        label="Database & ORM"
-        value={config.database}
-        onChange={(database) => onPatch({ database })}
-        options={databases}
-        columns={2}
-      />
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SingleSelectGrid
-          label="State Management"
-          value={config.stateManagement}
-          onChange={(stateManagement) => onPatch({ stateManagement })}
-          options={states}
-          columns={2}
-        />
-        <SingleSelectGrid
-          label="Data Fetching"
-          value={config.dataFetching}
-          onChange={(dataFetching) => onPatch({ dataFetching })}
-          options={fetchers}
-          columns={2}
+      <div className="rounded-xl border border-border bg-muted/20 p-4">
+        <ToggleSettingRow
+          id="toggle-mongodb"
+          title="MongoDB + Mongoose"
+          description="Default database — installs mongoose and adds MONGODB_URI to .env.example"
+          checked={config.database === "mongodb-mongoose"}
+          onCheckedChange={(enabled) =>
+            onPatch({ database: enabled ? "mongodb-mongoose" : "none" })
+          }
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SingleSelectGrid
-          label="Forms Library"
-          value={config.formManagement}
-          onChange={(formManagement) => onPatch({ formManagement })}
-          options={forms}
-          columns={2}
-        />
-        <SingleSelectGrid
-          label="Schema Validation"
-          value={config.schemaValidation}
-          onChange={(schemaValidation) => onPatch({ schemaValidation })}
-          options={VALIDATION_OPTIONS}
-          columns={3}
-        />
+      <div className="space-y-3">
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+          <ToggleSettingRow
+            id="toggle-state-mgmt"
+            title="State Management"
+            description="Off by default — enable to pick Zustand or Redux Toolkit"
+            checked={config.stateManagement !== "none"}
+            onCheckedChange={(enabled) =>
+              onPatch({ stateManagement: enabled ? "zustand" : "none" })
+            }
+          />
+          {config.stateManagement !== "none" ? (
+            <SingleSelectGrid
+              label="State Library"
+              value={config.stateManagement}
+              onChange={(stateManagement) => onPatch({ stateManagement })}
+              options={STATE_OPTIONS}
+              columns={2}
+            />
+          ) : null}
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+          <ToggleSettingRow
+            id="toggle-data-fetching"
+            title="Data Fetching"
+            description="Off by default — enable to pick TanStack Query, SWR, or Framework Native"
+            checked={config.dataFetching !== "none"}
+            onCheckedChange={(enabled) =>
+              onPatch({ dataFetching: enabled ? "tanstack-query" : "none" })
+            }
+          />
+          {config.dataFetching !== "none" ? (
+            <SingleSelectGrid
+              label="Fetching Strategy"
+              value={config.dataFetching}
+              onChange={(dataFetching) => onPatch({ dataFetching })}
+              options={DATA_FETCHING_OPTIONS}
+              columns={3}
+            />
+          ) : null}
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+          <ToggleSettingRow
+            id="toggle-forms-lib"
+            title="Forms Library"
+            description="Off by default — enable to add React Hook Form"
+            checked={config.formManagement !== "none"}
+            onCheckedChange={(enabled) =>
+              onPatch({ formManagement: enabled ? "react-hook-form" : "none" })
+            }
+          />
+          {config.formManagement !== "none" ? (
+            <SingleSelectGrid
+              label="Form Solution"
+              value={config.formManagement}
+              onChange={(formManagement) => onPatch({ formManagement })}
+              options={FORM_OPTIONS}
+              columns={2}
+            />
+          ) : null}
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+          <ToggleSettingRow
+            id="toggle-schema-validation"
+            title="Schema Validation"
+            description="Off by default — enable to pick Zod or Valibot"
+            checked={config.schemaValidation !== "none"}
+            onCheckedChange={(enabled) =>
+              onPatch({ schemaValidation: enabled ? "zod" : "none" })
+            }
+          />
+          {config.schemaValidation !== "none" ? (
+            <SingleSelectGrid
+              label="Validation Library"
+              value={config.schemaValidation}
+              onChange={(schemaValidation) => onPatch({ schemaValidation })}
+              options={VALIDATION_OPTIONS}
+              columns={2}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );

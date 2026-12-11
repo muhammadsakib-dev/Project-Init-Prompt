@@ -25,9 +25,7 @@ export function GoogleFontSection({
   const loaderNote =
     config.framework === "nextjs"
       ? `Loads via next/font/google (${resolved.sansNextImport}${resolved.monoNextImport ? `, ${resolved.monoNextImport}` : ""})`
-      : config.framework === "nuxt"
-        ? "Loads via @nuxt/fonts module with CSS variables"
-        : "Loads via Google Fonts CSS @import with CSS variables";
+      : "Loads via Google Fonts CSS @import with CSS variables";
 
   return (
     <div className="space-y-3">

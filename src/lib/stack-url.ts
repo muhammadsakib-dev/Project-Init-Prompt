@@ -2,23 +2,16 @@ import {
   reconcileSetupConfig,
   type SetupConfigPatch,
 } from "@/lib/reconcile-config";
-import {
-  BUILTIN_TEMPLATES,
-  DEFAULT_SETUP_CONFIG,
-  SHADCN_PRIMITIVE_OPTIONS,
-} from "@/registry";
+import { DEFAULT_SETUP_CONFIG, SHADCN_PRIMITIVE_OPTIONS } from "@/registry";
 import type { ProjectSetupConfig } from "@/types";
 import {
   filterArray,
   pickBool,
   pickEnum,
   SET_AUTH,
-  SET_AUTH_FEATURES,
   SET_BACKEND,
   SET_DB,
-  SET_DEPLOY,
   SET_DIRS,
-  SET_DOCKER_SVCS,
   SET_FETCH,
   SET_FORM,
   SET_FW,
@@ -27,16 +20,13 @@ import {
   SET_LANG,
   SET_LINTER,
   SET_NEXT_ROUTER,
-  SET_PATTERN,
   SET_PAYMENTS,
   SET_PM,
-  SET_QUALITY,
   SET_SHADCN_BASE,
   SET_SHADCN_COLOR,
   SET_SHADCN_ICON,
   SET_SHADCN_STYLE,
   SET_STATE,
-  SET_TESTING,
   SET_UI,
   SET_VALIDATION,
   stripControlChars,
@@ -92,18 +82,7 @@ export function parseStackFromSearch(
   fallback: ProjectSetupConfig = DEFAULT_SETUP_CONFIG,
 ): { config: ProjectSetupConfig; jumpToSummary: boolean } | null {
   const params = new URLSearchParams(search);
-  const templateId = params.get("tpl");
   const jumpToSummary = params.get("view") === "summary";
-
-  if (templateId) {
-    const tpl = BUILTIN_TEMPLATES.find((item) => item.id === templateId);
-    if (tpl) {
-      return {
-        config: reconcileSetupConfig(DEFAULT_SETUP_CONFIG, tpl.config).config,
-        jumpToSummary,
-      };
-    }
-  }
 
   const rawCfg = params.get("cfg");
   if (!rawCfg || rawCfg.length > 16000) return null;
@@ -116,10 +95,8 @@ export function parseStackFromSearch(
 
     const nextRaw = asRecord(parsed.nextjs);
     const viteRaw = asRecord(parsed.reactVite);
-    const nuxtRaw = asRecord(parsed.vueNuxt);
     const shadcnRaw = asRecord(parsed.shadcn);
     const googleFontRaw = asRecord(parsed.googleFont);
-    const dockerRaw = asRecord(parsed.docker);
 
     const patch: SetupConfigPatch = {
       projectName:
@@ -128,21 +105,11 @@ export function parseStackFromSearch(
       framework: pickEnum(parsed.framework, SET_FW),
       language: pickEnum(parsed.language, SET_LANG),
       backend: pickEnum(parsed.backend, SET_BACKEND),
-      tailwind: pickBool(parsed.tailwind),
       linter: pickEnum(parsed.linter, SET_LINTER),
-      srcDir: pickBool(parsed.srcDir),
-      importAlias: stripControlChars(parsed.importAlias, 16) || undefined,
-      includeProjectAgentsMd: pickBool(parsed.includeProjectAgentsMd),
       nextjs: nextRaw
         ? {
             router: pickEnum(nextRaw.router, SET_NEXT_ROUTER),
-            turbopack: pickBool(nextRaw.turbopack),
             cacheComponents: pickBool(nextRaw.cacheComponents),
-            reactCompiler: pickBool(nextRaw.reactCompiler),
-            agentsMd: pickBool(nextRaw.agentsMd),
-            agentFeedback: pickBool(nextRaw.agentFeedback),
-            empty: pickBool(nextRaw.empty),
-            disableGit: pickBool(nextRaw.disableGit),
           }
         : undefined,
       reactVite: viteRaw
@@ -156,7 +123,6 @@ export function parseStackFromSearch(
             swc: pickBool(viteRaw.swc),
           }
         : undefined,
-      vueNuxt: nuxtRaw ? { pinia: pickBool(nuxtRaw.pinia) } : undefined,
       uiLibrary: pickEnum(parsed.uiLibrary, SET_UI),
       shadcn: shadcnRaw
         ? {
@@ -188,34 +154,8 @@ export function parseStackFromSearch(
         : undefined,
       authEnabled: pickBool(parsed.authEnabled),
       authProvider: pickEnum(parsed.authProvider, SET_AUTH),
-      authFeatures: filterArray(parsed.authFeatures, SET_AUTH_FEATURES),
       paymentsEnabled: pickBool(parsed.paymentsEnabled),
       paymentProviders: filterArray(parsed.paymentProviders, SET_PAYMENTS),
-      docker: dockerRaw
-        ? {
-            enabled: Boolean(dockerRaw.enabled),
-            generateDockerfile:
-              pickBool(dockerRaw.generateDockerfile) ??
-              fallback.docker.generateDockerfile,
-            generateCompose:
-              pickBool(dockerRaw.generateCompose) ??
-              fallback.docker.generateCompose,
-            environment:
-              dockerRaw.environment === "development" ||
-              dockerRaw.environment === "production" ||
-              dockerRaw.environment === "both"
-                ? dockerRaw.environment
-                : fallback.docker.environment,
-            multiStage:
-              pickBool(dockerRaw.multiStage) ?? fallback.docker.multiStage,
-            services:
-              filterArray(dockerRaw.services, SET_DOCKER_SVCS) ??
-              fallback.docker.services,
-          }
-        : undefined,
-      qualityTools: filterArray(parsed.qualityTools, SET_QUALITY),
-      testing: pickEnum(parsed.testing, SET_TESTING),
-      architecturePattern: pickEnum(parsed.architecturePattern, SET_PATTERN),
       directories: filterArray(parsed.directories, SET_DIRS),
       database: pickEnum(parsed.database, SET_DB),
       stateManagement: pickEnum(parsed.stateManagement, SET_STATE),
@@ -225,15 +165,6 @@ export function parseStackFromSearch(
       backendSecurity: pickBool(parsed.backendSecurity),
       pinoLogging: pickBool(parsed.pinoLogging),
       sentryMonitoring: pickBool(parsed.sentryMonitoring),
-      deployTarget: pickEnum(parsed.deployTarget, SET_DEPLOY),
-      maxFileLines:
-        parsed.maxFileLines === 250 ||
-        parsed.maxFileLines === 300 ||
-        parsed.maxFileLines === 350
-          ? parsed.maxFileLines
-          : undefined,
-      appPurpose: stripControlChars(parsed.appPurpose, 280),
-      coreModules: stripControlChars(parsed.coreModules, 360),
     };
 
     return {

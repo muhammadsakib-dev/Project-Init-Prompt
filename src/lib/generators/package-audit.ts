@@ -28,16 +28,12 @@ export function buildVerifiedPackages(
   };
 
   const fwPkg: Record<ProjectSetupConfig["framework"], [string, string]> = {
-    nextjs: ["next", "Next.js React full-stack framework"],
+    nextjs: ["next", "Next.js React framework"],
     "react-vite": ["vite", "Vite frontend build tool"],
-    nuxt: ["nuxt", "Nuxt full-stack Vue framework"],
   };
   const [corePkg, coreRole] = fwPkg[config.framework];
   add(corePkg, coreRole, "frontend");
-
-  if (config.tailwind) {
-    add("tailwindcss", "Tailwind CSS utility styling engine", "dev");
-  }
+  add("tailwindcss", "Tailwind CSS utility styling engine", "dev");
 
   if (config.uiLibrary === "shadcn-ui") {
     add("shadcn", "shadcn/ui CLI & component registry", "dev");
@@ -59,80 +55,33 @@ export function buildVerifiedPackages(
       "HeroUI Tailwind v4 React component suite",
       "frontend",
     );
-  } else if (config.uiLibrary === "nuxt-ui") {
-    add("@nuxt/ui", "Official Nuxt UI component module", "frontend");
-  } else if (config.uiLibrary === "shadcn-vue") {
-    add("shadcn-vue", "Vue port of shadcn/ui primitives", "dev");
   } else if (config.uiLibrary === "daisyui") {
     add("daisyui", "Tailwind CSS semantic component themes", "dev");
   }
 
-  if (config.framework === "nuxt" && config.googleFont.enabled) {
-    add(
-      "@nuxt/fonts",
-      "Official Nuxt Google Fonts optimization module",
-      "frontend",
-    );
-  }
-
-  const dbScope = config.backend === "express-ts" ? "backend" : "frontend";
-  if (config.database === "postgres-drizzle") {
-    add("drizzle-orm", "Type-safe SQL query builder & schema ORM", dbScope);
-    add("drizzle-kit", "Drizzle schema push & migration CLI", "dev");
-    add("pg", "PostgreSQL client driver", dbScope);
-  } else if (config.database === "postgres-prisma") {
-    add("@prisma/client", "Auto-generated Prisma ORM client", dbScope);
-    add("prisma", "Prisma CLI & migration engine", "dev");
-  } else if (config.database === "mongodb-mongoose") {
-    add("mongoose", "MongoDB object modeling ODM", dbScope);
-  } else if (config.database === "supabase-db") {
-    add(
-      "@supabase/supabase-js",
-      "Supabase Postgres & Auth JS client",
-      "frontend",
-    );
+  const serverScope = config.backend === "express-ts" ? "backend" : "frontend";
+  if (config.database === "mongodb-mongoose") {
+    add("mongoose", "MongoDB object modeling ODM", serverScope);
   }
 
   if (config.authEnabled) {
-    if (config.authProvider === "better-auth") {
-      add("better-auth", "TypeScript auth, OAuth & session framework", dbScope);
-    } else if (config.authProvider === "authjs") {
-      add(
-        config.framework === "nextjs" ? "next-auth" : "@auth/core",
-        "Auth.js authentication adapters & sessions",
-        dbScope,
-      );
-    } else if (config.authProvider === "clerk") {
-      add(
-        config.framework === "nextjs"
-          ? "@clerk/nextjs"
-          : config.framework === "nuxt"
-            ? "@clerk/nuxt"
-            : "@clerk/react",
-        "Clerk managed user auth & middleware",
-        "shared",
-      );
-    } else if (config.authProvider === "supabase") {
-      add("@supabase/ssr", "Supabase cookie SSR auth helpers", "frontend");
-    }
+    add(
+      "better-auth",
+      "TypeScript auth, OAuth & session framework",
+      serverScope,
+    );
   }
 
-  if (config.paymentsEnabled && config.backend !== "frontend-only") {
+  if (config.paymentsEnabled) {
     if (config.paymentProviders.includes("stripe")) {
-      add("stripe", "Stripe Checkout & webhook SDK", dbScope);
+      add("stripe", "Stripe Checkout & webhook SDK", serverScope);
     }
     if (config.paymentProviders.includes("sslcommerz")) {
-      add("sslcommerz-lts", "SSLCommerz payment gateway & IPN SDK", dbScope);
-    }
-    if (config.paymentProviders.includes("lemon-squeezy")) {
       add(
-        "@lemonsqueezy/lemonsqueezy.js",
-        "Lemon Squeezy merchant SDK",
-        dbScope,
+        "sslcommerz-lts",
+        "SSLCommerz payment gateway & IPN SDK",
+        serverScope,
       );
-    }
-    if (config.paymentProviders.includes("paddle")) {
-      add("@paddle/paddle-node-sdk", "Paddle Billing server SDK", dbScope);
     }
   }
 
@@ -142,8 +91,16 @@ export function buildVerifiedPackages(
   if (config.stateManagement === "redux-toolkit") {
     add("@reduxjs/toolkit", "Redux Toolkit state store", "frontend");
   }
-  if (config.stateManagement === "pinia") {
-    add("pinia", "Nuxt state management", "frontend");
+
+  if (config.dataFetching === "tanstack-query") {
+    add("@tanstack/react-query", "Async server-state caching", "frontend");
+  }
+  if (config.dataFetching === "swr") {
+    add("swr", "React data fetching hooks", "frontend");
+  }
+
+  if (config.formManagement === "react-hook-form") {
+    add("react-hook-form", "Performant form state & validation", "frontend");
   }
 
   if (config.schemaValidation === "zod") {
@@ -170,21 +127,6 @@ export function buildVerifiedPackages(
   }
   if (config.linter === "eslint") {
     add("eslint", "Pluggable code linter", "dev");
-  }
-  if (config.qualityTools.includes("prettier")) {
-    add("prettier", "Code formatter", "dev");
-  }
-  if (config.qualityTools.includes("husky")) {
-    add("husky", "Git hook manager", "dev");
-  }
-  if (config.qualityTools.includes("commitlint")) {
-    add("@commitlint/cli", "Conventional commit linter", "dev");
-  }
-  if (config.testing === "vitest" || config.testing === "both") {
-    add("vitest", "Unit & component test runner", "dev");
-  }
-  if (config.testing === "playwright" || config.testing === "both") {
-    add("@playwright/test", "End-to-end browser test suite", "dev");
   }
 
   return list;

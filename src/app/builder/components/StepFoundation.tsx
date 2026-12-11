@@ -5,7 +5,6 @@ import type { SetupConfigPatch } from "@/lib/reconcile-config";
 import {
   BACKEND_ARCHITECTURES,
   FRAMEWORKS,
-  getFrameworkMeta,
   PACKAGE_MANAGERS,
 } from "@/registry";
 import type { ProjectSetupConfig } from "@/types";
@@ -18,11 +17,6 @@ export function StepFoundation({
   config: ProjectSetupConfig;
   onPatch: (patch: SetupConfigPatch) => void;
 }) {
-  const fw = getFrameworkMeta(config.framework);
-  const backendOptions = BACKEND_ARCHITECTURES.filter(
-    (b) => b.id !== "native-fullstack" || fw.supportsNativeFullstack,
-  );
-
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
@@ -52,7 +46,7 @@ export function StepFoundation({
           recommended: item.recommended,
           meta: item.createSummary,
         }))}
-        columns={3}
+        columns={2}
       />
 
       <SingleSelectGrid
@@ -73,8 +67,8 @@ export function StepFoundation({
         label="Backend Architecture"
         value={config.backend}
         onChange={(backend) => onPatch({ backend })}
-        options={backendOptions}
-        columns={3}
+        options={BACKEND_ARCHITECTURES}
+        columns={2}
       />
     </div>
   );

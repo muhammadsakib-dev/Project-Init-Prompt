@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  LayoutTemplate,
-  RotateCcw,
-  Undo2,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw, Undo2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,15 +13,12 @@ import {
   reconcileSetupConfig,
   type SetupConfigPatch,
 } from "@/lib/reconcile-config";
-import { useSavedTemplates } from "@/lib/saved-templates";
 import { parseStackFromSearch } from "@/lib/stack-url";
 import { toast } from "@/lib/toast";
 import { WIZARD_STEPS } from "@/registry";
 import type { ProjectSetupConfig, WizardStepId } from "@/types";
 import {
   LiveSummaryRail,
-  QuickPresetsBar,
-  StepBlueprintBrief,
   StepFeaturesOps,
   StepFoundation,
   StepFrameworkConfig,
@@ -43,7 +33,6 @@ export function BuilderClient() {
     prevConfig: ProjectSetupConfig;
     message: string;
   } | null>(null);
-  const { saveTemplate } = useSavedTemplates();
   const parsedUrlRef = useRef(false);
 
   useEffect(() => {
@@ -74,15 +63,6 @@ export function BuilderClient() {
       }
       return { ...prev, config: reconciled.config };
     });
-  };
-
-  const handleApplyPreset = (presetConfig: ProjectSetupConfig) => {
-    setUndoBanner(null);
-    setWorkspace((prev) => ({
-      config: presetConfig,
-      step: prev.step === "summary" ? "summary" : "framework-cli",
-    }));
-    toast("Preset applied", { description: presetConfig.projectName });
   };
 
   const handleUndo = () => {
@@ -119,33 +99,19 @@ export function BuilderClient() {
       <PageHeader
         eyebrow="Setup Builder"
         title="Configure your project"
-        description="Pick a framework, stack, and conventions once. Prompt Hub generates the CLI script, config files, AGENTS.md, and agent prompts."
+        description="Pick your framework and stack once. Prompt Hub generates the manual terminal commands, config files, and AGENTS.md with clean code rules."
         actions={
-          <>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={handleReset}
-              className="gap-1.5"
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Reset</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              nativeButton={false}
-              render={<Link href="/templates" />}
-              className="gap-1.5"
-            >
-              <LayoutTemplate className="size-3.5" aria-hidden="true" />
-              <span>Templates</span>
-            </Button>
-          </>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={handleReset}
+            className="gap-1.5"
+          >
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <span>Reset</span>
+          </Button>
         }
       />
-
-      <QuickPresetsBar onSelectPreset={handleApplyPreset} />
 
       <WizardStepper
         activeStep={step}
@@ -193,17 +159,7 @@ export function BuilderClient() {
         <SummaryOutputHub
           config={config}
           output={output}
-          onBackToWizard={(target) => setStep(target ?? "blueprint")}
-          onSaveTemplate={(name) => {
-            saveTemplate(
-              name,
-              output.stackBadges.slice(0, 5).join(" · "),
-              config,
-            );
-            toast("Template saved", {
-              description: "Find it under Templates Hub → My Saved.",
-            });
-          }}
+          onBackToWizard={(target) => setStep(target ?? "features-ops")}
         />
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -255,14 +211,12 @@ export function BuilderClient() {
                   />
                 ) : step === "ui-data" ? (
                   <StepUiAndData config={config} onPatch={handlePatch} />
-                ) : step === "features-ops" ? (
+                ) : (
                   <StepFeaturesOps
                     config={config}
                     issues={output.issues}
                     onPatch={handlePatch}
                   />
-                ) : (
-                  <StepBlueprintBrief config={config} onPatch={handlePatch} />
                 )}
               </motion.div>
             </AnimatePresence>
@@ -279,7 +233,9 @@ export function BuilderClient() {
                 <span>Back</span>
               </Button>
               <Button size="lg" onClick={handleNextStep} className="gap-1.5">
-                <span>{isLastStep ? "Review & generate" : "Continue"}</span>
+                <span>
+                  {isLastStep ? "View Commands & AGENTS.md" : "Continue"}
+                </span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
             </footer>
