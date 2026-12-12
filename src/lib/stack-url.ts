@@ -11,7 +11,6 @@ import {
   SET_AUTH,
   SET_BACKEND,
   SET_DB,
-  SET_DIRS,
   SET_FETCH,
   SET_FORM,
   SET_FW,
@@ -131,13 +130,6 @@ export function parseStackFromSearch(
             baseColor: pickEnum(shadcnRaw.baseColor, SET_SHADCN_COLOR),
             cssVariables: pickBool(shadcnRaw.cssVariables),
             iconLibrary: pickEnum(shadcnRaw.iconLibrary, SET_SHADCN_ICON),
-            componentsDir:
-              stripControlChars(shadcnRaw.componentsDir, 40) || undefined,
-            utilsDir: stripControlChars(shadcnRaw.utilsDir, 40) || undefined,
-            globalCssPath:
-              stripControlChars(shadcnRaw.globalCssPath, 60) || undefined,
-            importAlias:
-              stripControlChars(shadcnRaw.importAlias, 16) || undefined,
             starterPrimitives: filterArray(
               shadcnRaw.starterPrimitives,
               SET_SHADCN_PRIMS,
@@ -156,7 +148,6 @@ export function parseStackFromSearch(
       authProvider: pickEnum(parsed.authProvider, SET_AUTH),
       paymentsEnabled: pickBool(parsed.paymentsEnabled),
       paymentProviders: filterArray(parsed.paymentProviders, SET_PAYMENTS),
-      directories: filterArray(parsed.directories, SET_DIRS),
       database: pickEnum(parsed.database, SET_DB),
       stateManagement: pickEnum(parsed.stateManagement, SET_STATE),
       dataFetching: pickEnum(parsed.dataFetching, SET_FETCH),

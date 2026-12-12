@@ -1,8 +1,5 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { useState } from "react";
-import { Input } from "@/components/ui/input";
 import type { SetupConfigPatch } from "@/lib/reconcile-config";
 import {
   DATA_FETCHING_OPTIONS,
@@ -32,7 +29,6 @@ export function StepUiAndData({
   config: ProjectSetupConfig;
   onPatch: (patch: SetupConfigPatch) => void;
 }) {
-  const [showShadcnPaths, setShowShadcnPaths] = useState(false);
   const fw = getFrameworkMeta(config.framework);
   const compatibleUis = getCompatibleUiLibraries(
     config.framework,
@@ -63,7 +59,7 @@ export function StepUiAndData({
       />
 
       {config.uiLibrary === "shadcn-ui" ? (
-        <div className="space-y-4 rounded-xl border border-primary/25 bg-muted/25 p-4">
+        <div className="space-y-4 rounded-xl border border-primary/20 bg-muted/25 p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SingleSelectGrid
               label="Primitive Engine"
@@ -118,93 +114,23 @@ export function StepUiAndData({
             }))}
             columns={3}
           />
-
-          <div className="space-y-3 border-t border-border/60 pt-3">
-            <button
-              type="button"
-              onClick={() => setShowShadcnPaths((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-            >
-              {showShadcnPaths ? (
-                <ChevronUp className="size-3.5" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="size-3.5" aria-hidden="true" />
-              )}
-              <span>Advanced shadcn Paths</span>
-            </button>
-
-            {showShadcnPaths ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="shadcn-components-dir"
-                    className="text-xs font-medium text-muted-foreground"
-                  >
-                    Components Alias
-                  </label>
-                  <Input
-                    id="shadcn-components-dir"
-                    value={config.shadcn.componentsDir}
-                    onChange={(e) =>
-                      onPatch({ shadcn: { componentsDir: e.target.value } })
-                    }
-                    className="font-mono text-xs"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label
-                    htmlFor="shadcn-utils-dir"
-                    className="text-xs font-medium text-muted-foreground"
-                  >
-                    Utils Alias
-                  </label>
-                  <Input
-                    id="shadcn-utils-dir"
-                    value={config.shadcn.utilsDir}
-                    onChange={(e) =>
-                      onPatch({ shadcn: { utilsDir: e.target.value } })
-                    }
-                    className="font-mono text-xs"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label
-                    htmlFor="shadcn-global-css"
-                    className="text-xs font-medium text-muted-foreground"
-                  >
-                    Global CSS Path
-                  </label>
-                  <Input
-                    id="shadcn-global-css"
-                    value={config.shadcn.globalCssPath}
-                    onChange={(e) =>
-                      onPatch({ shadcn: { globalCssPath: e.target.value } })
-                    }
-                    className="font-mono text-xs"
-                  />
-                </div>
-              </div>
-            ) : null}
-          </div>
         </div>
       ) : null}
 
       <GoogleFontSection config={config} onPatch={onPatch} />
 
-      <div className="rounded-xl border border-border bg-muted/20 p-4">
-        <ToggleSettingRow
-          id="toggle-mongodb"
-          title="MongoDB + Mongoose"
-          description="Default database — installs mongoose and adds MONGODB_URI to .env.example"
-          checked={config.database === "mongodb-mongoose"}
-          onCheckedChange={(enabled) =>
-            onPatch({ database: enabled ? "mongodb-mongoose" : "none" })
-          }
-        />
-      </div>
+      <ToggleSettingRow
+        id="toggle-mongodb"
+        title="MongoDB + Mongoose"
+        description="Default database — installs mongoose and adds MongoDB rules to AGENTS.md"
+        checked={config.database === "mongodb-mongoose"}
+        onCheckedChange={(enabled) =>
+          onPatch({ database: enabled ? "mongodb-mongoose" : "none" })
+        }
+      />
 
       <div className="space-y-3">
-        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-3.5">
           <ToggleSettingRow
             id="toggle-state-mgmt"
             title="State Management"
@@ -225,7 +151,7 @@ export function StepUiAndData({
           ) : null}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-3.5">
           <ToggleSettingRow
             id="toggle-data-fetching"
             title="Data Fetching"
@@ -246,7 +172,7 @@ export function StepUiAndData({
           ) : null}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-3.5">
           <ToggleSettingRow
             id="toggle-forms-lib"
             title="Forms Library"
@@ -267,7 +193,7 @@ export function StepUiAndData({
           ) : null}
         </div>
 
-        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+        <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-3.5">
           <ToggleSettingRow
             id="toggle-schema-validation"
             title="Schema Validation"

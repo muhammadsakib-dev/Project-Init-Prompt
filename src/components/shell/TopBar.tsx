@@ -1,73 +1,85 @@
 "use client";
 
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { Search, Terminal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Kbd } from "@/components/Kbd";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Button } from "@/components/ui/button";
 import { openCommandPalette } from "@/lib/ui-preferences";
-import { MobileNav } from "./MobileNav";
-import { findNavItem } from "./nav-items";
+import { cn } from "@/lib/utils";
+import { isNavItemActive, NAV_ITEMS } from "./nav-items";
 
 export function TopBar() {
   const pathname = usePathname();
-  const current = findNavItem(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-ph-glass px-3 backdrop-blur-md sm:px-5">
-      <MobileNav />
-
-      <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-        <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
-          <li className="hidden sm:block">
-            <Link
-              href="/"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Prompt Hub
-            </Link>
-          </li>
-          <li aria-hidden="true" className="hidden text-border sm:block">
-            <ChevronRight className="size-3.5 text-muted-foreground/60" />
-          </li>
-          <li
-            className="truncate font-medium text-foreground"
-            aria-current="page"
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-ph-glass backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-5">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
-            {current?.label ?? "Not found"}
-          </li>
-        </ol>
-      </nav>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+              <Terminal className="size-3.5" aria-hidden="true" />
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-foreground">
+              Prompt Hub
+            </span>
+          </Link>
 
-      <button
-        type="button"
-        onClick={openCommandPalette}
-        aria-label="Search and run commands"
-        aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-ph-border-strong hover:text-foreground md:w-64"
-      >
-        <Search className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden flex-1 text-left md:inline">
-          Search or jump to…
-        </span>
-        <span className="hidden items-center gap-0.5 md:flex">
-          <Kbd>Ctrl</Kbd>
-          <Kbd>K</Kbd>
-        </span>
-      </button>
+          <nav
+            aria-label="Primary"
+            className="flex items-center gap-1 rounded-lg border border-border/80 bg-muted/60 p-0.5"
+          >
+            {NAV_ITEMS.map((item) => {
+              const active = isNavItemActive(item.href, pathname);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                    active
+                      ? "bg-card text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "size-3.5",
+                      active ? "text-primary" : "text-muted-foreground",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-      <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Search and run commands"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:border-ph-border-strong hover:text-foreground"
+          >
+            <Search className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Quick actions</span>
+            <span className="hidden items-center gap-0.5 sm:flex">
+              <Kbd>Ctrl</Kbd>
+              <Kbd>K</Kbd>
+            </span>
+          </button>
 
-      <Button
-        size="lg"
-        nativeButton={false}
-        render={<Link href="/builder" />}
-        className="hidden gap-1.5 sm:inline-flex"
-      >
-        <Plus className="size-4" aria-hidden="true" />
-        <span>New setup</span>
-      </Button>
+          <ThemeToggle />
+        </div>
+      </div>
     </header>
   );
 }

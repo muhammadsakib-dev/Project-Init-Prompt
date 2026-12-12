@@ -95,7 +95,6 @@ export function buildCliCommands(config: ProjectSetupConfig): {
   installFrontendCommand: string;
   installBackendCommand: string | null;
   manualCommandsText: string;
-  runCommands: string[];
 } {
   const pm = getPmCommands(config.packageManager);
   const slug = sanitizeProjectName(config.projectName);
@@ -133,21 +132,10 @@ export function buildCliCommands(config: ProjectSetupConfig): {
     ? `# 1. Frontend\n${installFrontendCommand}\n\n# 2. Backend (Express API)\n${installBackendCommand}`
     : installFrontendCommand;
 
-  const runCommands = [`${pm.run} dev`];
-  if (config.language === "ts") {
-    runCommands.push(`${pm.dlx} tsc --noEmit`);
-  }
-  if (config.linter === "biome") {
-    runCommands.push(`${pm.dlx} @biomejs/biome check --write .`);
-  } else if (config.linter === "eslint") {
-    runCommands.push(`${pm.run} lint`);
-  }
-
   return {
     createCommand: createLine,
     installFrontendCommand,
     installBackendCommand,
     manualCommandsText,
-    runCommands,
   };
 }

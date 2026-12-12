@@ -65,7 +65,7 @@ function buildStackCleanRules(config: ProjectSetupConfig): string[] {
 
   if (config.uiLibrary === "shadcn-ui") {
     rules.push(
-      `- **UI (shadcn/ui)**: Reuse \`${config.shadcn.componentsDir}/ui\` primitives (\`${config.shadcn.base}-${config.shadcn.style}\`, icons: \`${config.shadcn.iconLibrary}\`) instead of raw duplicated markup.`,
+      `- **UI (shadcn/ui)**: Reuse \`@/components/ui\` primitives (\`${config.shadcn.base}-${config.shadcn.style}\`, icons: \`${config.shadcn.iconLibrary}\`) instead of raw duplicated markup.`,
     );
   } else if (config.uiLibrary !== "none") {
     rules.push(

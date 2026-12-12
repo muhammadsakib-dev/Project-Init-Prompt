@@ -4,7 +4,7 @@ import { OverviewClient } from "./OverviewClient";
 export const metadata: Metadata = {
   title: "Overview",
   description:
-    "Developer productivity workbench for configuring web stacks, generating AI prompts, inspecting config files, and exporting setup bundles.",
+    "Personal stack builder generating clean manual setup commands and AGENTS.md clean-code rules.",
 };
 
 export default function OverviewPage() {

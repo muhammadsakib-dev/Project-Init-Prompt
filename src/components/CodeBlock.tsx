@@ -158,12 +158,12 @@ export function CodeBlock({
             {isExpanded ? (
               <>
                 <ChevronUp className="size-3.5" aria-hidden="true" />
-                <span>Collapse prompt</span>
+                <span>Collapse</span>
               </>
             ) : (
               <>
                 <ChevronDown className="size-3.5" aria-hidden="true" />
-                <span>Show full prompt</span>
+                <span>Show full file</span>
               </>
             )}
           </Button>

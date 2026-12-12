@@ -42,7 +42,7 @@ export function LiveSummaryRail({
   const { copyState: cmdState, triggerCopy: copyCommands } = useCopyAction(
     output.manualCommandsText,
     undefined,
-    "Manual commands copied",
+    "Setup commands copied",
   );
   const { copyState: agentsState, triggerCopy: copyAgents } = useCopyAction(
     agentsContent,
@@ -52,7 +52,7 @@ export function LiveSummaryRail({
 
   const summaryRows: { label: string; value: string; step: WizardStepId }[] = [
     {
-      label: "Foundation",
+      label: "Stack",
       value: `${fw.label} · ${config.packageManager}`,
       step: "foundation",
     },
@@ -63,12 +63,12 @@ export function LiveSummaryRail({
       step: "foundation",
     },
     {
-      label: "CLI Setup",
+      label: "CLI",
       value: `${config.language.toUpperCase()} · ${config.linter} · Tailwind`,
       step: "framework-cli",
     },
     {
-      label: "UI System",
+      label: "UI",
       value:
         config.uiLibrary === "shadcn-ui"
           ? `shadcn (${config.shadcn.base}-${config.shadcn.style})`
@@ -78,7 +78,7 @@ export function LiveSummaryRail({
     ...(config.googleFont.enabled
       ? [
           {
-            label: "Google Font",
+            label: "Font",
             value: resolveGoogleFont(config.googleFont).summaryLabel,
             step: "ui-data" as WizardStepId,
           },
@@ -92,20 +92,20 @@ export function LiveSummaryRail({
     },
     {
       label: "Auth / Pay",
-      value: `${config.authEnabled ? "Better Auth" : "No Auth"} · ${config.paymentsEnabled && config.paymentProviders.length > 0 ? config.paymentProviders.join("+") : "No Pay"}`,
+      value: `${config.authEnabled ? "Better Auth" : "Off"} · ${config.paymentsEnabled && config.paymentProviders.length > 0 ? config.paymentProviders.join(" + ") : "Off"}`,
       step: "features-ops",
     },
   ];
 
   return (
-    <Card className="lg:sticky lg:top-20">
+    <Card className="rounded-2xl shadow-xs lg:sticky lg:top-20">
       <CardHeader className="space-y-3 border-b border-border/70 pb-4">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="text-base font-semibold">
-            Live Selection Summary
+          <CardTitle className="text-sm font-semibold">
+            Selected Stack
           </CardTitle>
-          <Badge variant="outline" className="font-mono text-[11px]">
-            {output.configFiles.length + output.directAgentsFiles.length} files
+          <Badge variant="secondary" className="font-mono text-[11px]">
+            {config.projectName}
           </Badge>
         </div>
         <StackBadgeList items={output.stackBadges} maxVisible={6} />
@@ -136,7 +136,7 @@ export function LiveSummaryRail({
           <div className="space-y-1.5 rounded-xl border border-ph-warning-border bg-ph-warning-soft p-3 text-xs">
             <div className="flex items-center gap-1.5 font-medium text-ph-warning-text">
               <AlertTriangle className="size-3.5" aria-hidden="true" />
-              <span>{output.issues.length} Notice(s)</span>
+              <span>{output.issues.length} Note(s)</span>
             </div>
             {output.issues.slice(0, 2).map((issue) => (
               <button
@@ -160,8 +160,8 @@ export function LiveSummaryRail({
             )}
             <span>
               {cmdState === "copied"
-                ? "Manual Commands Copied"
-                : "Copy Manual Commands"}
+                ? "Commands Copied"
+                : "Copy Setup Commands"}
             </span>
           </Button>
 

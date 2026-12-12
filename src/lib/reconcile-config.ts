@@ -22,7 +22,6 @@ export interface SetupConfigPatch {
   authProvider?: ProjectSetupConfig["authProvider"];
   paymentsEnabled?: boolean;
   paymentProviders?: ProjectSetupConfig["paymentProviders"];
-  directories?: ProjectSetupConfig["directories"];
   database?: ProjectSetupConfig["database"];
   stateManagement?: ProjectSetupConfig["stateManagement"];
   dataFetching?: ProjectSetupConfig["dataFetching"];
@@ -43,13 +42,6 @@ export function sanitizeProjectName(raw: string): string {
     .slice(0, 64);
 
   return cleaned || "my-app";
-}
-
-function defaultGlobalCssPath(framework: FrameworkId, srcDir: boolean): string {
-  if (framework === "nextjs") {
-    return srcDir ? "src/app/globals.css" : "app/globals.css";
-  }
-  return "src/index.css";
 }
 
 function pickFallbackUi(
@@ -111,16 +103,6 @@ export function reconcileSetupConfig(
     if (next.nextjs.router !== "app") {
       next.nextjs.cacheComponents = false;
     }
-  }
-
-  if (patch.framework !== undefined || patch.srcDir !== undefined) {
-    next.shadcn.globalCssPath = defaultGlobalCssPath(
-      next.framework,
-      next.srcDir,
-    );
-  }
-  if (patch.importAlias !== undefined) {
-    next.shadcn.importAlias = next.importAlias;
   }
 
   const compatibleUis = getCompatibleUiLibraries(next.framework, next.tailwind);

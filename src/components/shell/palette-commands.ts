@@ -4,7 +4,6 @@ import {
   FileText,
   type LucideIcon,
   Moon,
-  PanelLeft,
   RotateCcw,
   Sparkles,
   SquareTerminal,
@@ -16,7 +15,6 @@ import { copyTextToClipboard } from "@/lib/clipboard";
 import { generateBuilderOutput } from "@/lib/generators";
 import { toggleTheme } from "@/lib/theme";
 import { toast } from "@/lib/toast";
-import { useUiPreferences } from "@/lib/ui-preferences";
 import { NAV_ITEMS } from "./nav-items";
 
 export interface PaletteCommand {
@@ -32,7 +30,6 @@ export interface PaletteCommand {
 export function usePaletteCommands(): PaletteCommand[] {
   const router = useRouter();
   const { workspace, setWorkspace, resetWorkspace } = useBuilderWorkspace();
-  const [, setPrefs] = useUiPreferences();
 
   return useMemo(() => {
     const copyText = async (text: string, title: string) => {
@@ -42,7 +39,7 @@ export function usePaletteCommands(): PaletteCommand[] {
 
     const copyManualCommands = () => {
       const output = generateBuilderOutput(workspace.config);
-      void copyText(output.manualCommandsText, "Manual commands copied");
+      void copyText(output.manualCommandsText, "Setup commands copied");
     };
 
     const copyAgentsMd = () => {
@@ -71,7 +68,7 @@ export function usePaletteCommands(): PaletteCommand[] {
       {
         id: "copy-manual-commands",
         group: "Actions",
-        label: "Copy manual setup commands",
+        label: "Copy setup commands",
         hint: workspace.config.projectName,
         keywords: "cli terminal manual install commands copy",
         icon: SquareTerminal,
@@ -89,7 +86,7 @@ export function usePaletteCommands(): PaletteCommand[] {
       {
         id: "open-output",
         group: "Actions",
-        label: "View manual commands & AGENTS.md",
+        label: "View commands & AGENTS.md",
         keywords: "summary output review commands agents.md",
         icon: Sparkles,
         run: () => {
@@ -106,21 +103,9 @@ export function usePaletteCommands(): PaletteCommand[] {
         run: () => toggleTheme(),
       },
       {
-        id: "toggle-sidebar",
-        group: "Actions",
-        label: "Toggle sidebar",
-        keywords: "sidebar collapse expand navigation",
-        icon: PanelLeft,
-        run: () =>
-          setPrefs((prev) => ({
-            ...prev,
-            sidebarCollapsed: !prev.sidebarCollapsed,
-          })),
-      },
-      {
         id: "reset-builder",
         group: "Actions",
-        label: "Reset builder configuration",
+        label: "Reset builder to defaults",
         keywords: "reset default clear start over",
         icon: RotateCcw,
         run: () => {
@@ -131,5 +116,5 @@ export function usePaletteCommands(): PaletteCommand[] {
     ];
 
     return [...navigate, ...actions];
-  }, [router, workspace.config, setWorkspace, resetWorkspace, setPrefs]);
+  }, [router, workspace.config, setWorkspace, resetWorkspace]);
 }

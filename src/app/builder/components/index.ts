@@ -1,5 +1,3 @@
-export { ConfigFilesPanel } from "./ConfigFilesPanel";
-export { DailyCommandsPanel } from "./DailyCommandsPanel";
 export { GoogleFontSection } from "./GoogleFontSection";
 export { LiveSummaryRail } from "./LiveSummaryRail";
 export { ManualSetupOutput } from "./ManualSetupOutput";

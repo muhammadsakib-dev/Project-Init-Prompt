@@ -1,20 +1,29 @@
 "use client";
 
-import { ArrowRight, FileText, FolderTree, Plus, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  FileText,
+  SlidersHorizontal,
+  Terminal,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { Kbd, PageHeader, StackBadgeList } from "@/components";
+import { useEffect, useState } from "react";
+import { CodeBlock, PageHeader, StackBadgeList } from "@/components";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useBuilderOutput } from "@/lib/builder-workspace";
-import { openCommandPalette } from "@/lib/ui-preferences";
+import { useCopyAction } from "@/lib/clipboard";
+import { cn } from "@/lib/utils";
 import { getFrameworkMeta } from "@/registry";
-import { OverviewModules } from "./OverviewModules";
 
 export function OverviewClient() {
   const router = useRouter();
-  const { config, output, workspace } = useBuilderOutput();
+  const { config, output } = useBuilderOutput();
+  const [agentsFileId, setAgentsFileId] = useState(
+    output.directAgentsFiles[0]?.id ?? "agents-root",
+  );
 
   useEffect(() => {
     const search = window.location.search;
@@ -24,18 +33,27 @@ export function OverviewClient() {
   }, [router]);
 
   const fw = getFrameworkMeta(config.framework);
-  const fileCount =
-    output.configFiles.length +
-    output.directAgentsFiles.length +
-    (output.frontendEnvExample ? 1 : 0) +
-    (output.backendEnvExample ? 1 : 0);
+  const activeAgentsFile =
+    output.directAgentsFiles.find((file) => file.id === agentsFileId) ??
+    output.directAgentsFiles[0];
+
+  const { copyState: cmdState, triggerCopy: copyCommands } = useCopyAction(
+    output.manualCommandsText,
+    undefined,
+    "Setup commands copied",
+  );
+  const { copyState: agentsState, triggerCopy: copyAgents } = useCopyAction(
+    activeAgentsFile?.content ?? "",
+    undefined,
+    `${activeAgentsFile?.filename ?? "AGENTS.md"} copied`,
+  );
 
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Workspace"
-        title="Prompt Hub"
-        description="Configure your preferred stack once and get clean manual setup commands, config files, and AGENTS.md clean-code rules — entirely in your browser."
+        eyebrow="Personal Stack Hub"
+        title="Commands & AGENTS.md"
+        description="Configure your stack once and grab clean terminal commands plus an AGENTS.md file with clean-code rules."
         actions={
           <Button
             size="lg"
@@ -43,117 +61,144 @@ export function OverviewClient() {
             render={<Link href="/builder" />}
             className="gap-1.5"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            <span>New project setup</span>
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            <span>Configure Stack</span>
           </Button>
         }
       />
 
       <section
-        aria-labelledby="active-config-heading"
-        className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+        aria-labelledby="active-stack-heading"
+        className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6"
       >
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 lg:col-span-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-0.5">
-                <p className="text-xs font-medium text-muted-foreground">
-                  {workspace.updatedAt
-                    ? "Active configuration"
-                    : "Default starter configuration"}
-                </p>
-                <h2
-                  id="active-config-heading"
-                  className="font-mono text-base font-semibold text-foreground"
-                >
-                  {config.projectName}
-                </h2>
-              </div>
-              <Badge variant="outline" className="font-mono text-[11px]">
-                {fw.label} · {config.packageManager} · {fileCount} files
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2
+                id="active-stack-heading"
+                className="font-mono text-base font-semibold text-foreground"
+              >
+                {config.projectName}
+              </h2>
+              <Badge variant="secondary" className="font-mono text-[11px]">
+                {fw.label} · {config.packageManager}
               </Badge>
             </div>
-            <StackBadgeList items={output.stackBadges} maxVisible={7} />
+            <StackBadgeList items={output.stackBadges} maxVisible={8} />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={copyCommands}
+              className="gap-1.5"
+            >
+              {cmdState === "copied" ? (
+                <Check className="size-3.5 text-primary" aria-hidden="true" />
+              ) : (
+                <Terminal className="size-3.5" aria-hidden="true" />
+              )}
+              <span>{cmdState === "copied" ? "Copied" : "Copy Commands"}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={copyAgents}
+              className="gap-1.5"
+            >
+              {agentsState === "copied" ? (
+                <Check className="size-3.5 text-primary" aria-hidden="true" />
+              ) : (
+                <FileText className="size-3.5" aria-hidden="true" />
+              )}
+              <span>
+                {agentsState === "copied" ? "Copied" : "Copy AGENTS.md"}
+              </span>
+            </Button>
             <Button
               size="sm"
               nativeButton={false}
               render={<Link href="/builder" />}
               className="gap-1.5"
             >
-              <span>Continue in Builder</span>
+              <span>Customize</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/prompts" />}
-              className="gap-1.5"
-            >
-              <FileText className="size-3.5" aria-hidden="true" />
-              <span>AGENTS.md Rules</span>
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/files" />}
-              className="gap-1.5"
-            >
-              <FolderTree className="size-3.5" aria-hidden="true" />
-              <span>Generated Files</span>
-            </Button>
           </div>
-        </div>
-
-        <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 lg:col-span-5">
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">
-              Quick shortcuts
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Jump to any page or copy manual commands and AGENTS.md from
-              anywhere.
-            </p>
-          </div>
-
-          <dl className="divide-y divide-border text-xs">
-            <div className="flex items-center justify-between py-2">
-              <dt className="text-muted-foreground">Command palette</dt>
-              <dd className="flex items-center gap-1">
-                <Kbd>Ctrl</Kbd>
-                <Kbd>K</Kbd>
-              </dd>
-            </div>
-            <div className="flex items-center justify-between py-2">
-              <dt className="text-muted-foreground">Storage mode</dt>
-              <dd className="font-mono text-foreground">Local browser only</dd>
-            </div>
-          </dl>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={openCommandPalette}
-            className="w-full justify-between"
-          >
-            <span className="inline-flex items-center gap-2 text-muted-foreground">
-              <Search className="size-3.5" aria-hidden="true" />
-              <span>Open command palette…</span>
-            </span>
-            <span className="flex items-center gap-0.5">
-              <Kbd>Ctrl</Kbd>
-              <Kbd>K</Kbd>
-            </span>
-          </Button>
         </div>
       </section>
 
-      <OverviewModules />
+      <div className="space-y-6">
+        <section aria-labelledby="home-commands-heading" className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Terminal className="size-4 text-primary" aria-hidden="true" />
+            <h2
+              id="home-commands-heading"
+              className="text-sm font-semibold text-foreground"
+            >
+              Setup Commands
+            </h2>
+          </div>
+          <CodeBlock
+            label={
+              output.installBackendCommand
+                ? "Frontend & Backend Setup"
+                : "Terminal Setup"
+            }
+            language="bash"
+            variant="command"
+            content={output.manualCommandsText}
+            copyLabel="Copy Commands"
+          />
+        </section>
+
+        {activeAgentsFile ? (
+          <section aria-labelledby="home-agents-heading" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <FileText className="size-4 text-primary" aria-hidden="true" />
+                <h2
+                  id="home-agents-heading"
+                  className="text-sm font-semibold text-foreground"
+                >
+                  AGENTS.md (Clean Code Rules)
+                </h2>
+              </div>
+
+              {output.directAgentsFiles.length > 1 ? (
+                <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5">
+                  {output.directAgentsFiles.map((file) => (
+                    <button
+                      key={file.id}
+                      type="button"
+                      onClick={() => setAgentsFileId(file.id)}
+                      className={cn(
+                        "rounded-md px-2.5 py-1 font-mono text-xs font-medium transition-colors",
+                        file.id === activeAgentsFile.id
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {file.filename}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <CodeBlock
+              label={activeAgentsFile.filename}
+              language="markdown"
+              content={activeAgentsFile.content}
+              copyLabel="Copy AGENTS.md"
+              downloadName={
+                activeAgentsFile.filename.split("/").pop() ?? "AGENTS.md"
+              }
+            />
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

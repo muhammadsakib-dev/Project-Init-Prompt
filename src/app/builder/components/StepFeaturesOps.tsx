@@ -30,11 +30,11 @@ export function StepFeaturesOps({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {issues.length > 0 ? (
         <Alert className="border-ph-warning-border bg-ph-warning-soft text-ph-warning-text">
           <AlertTriangle className="size-4" aria-hidden="true" />
-          <AlertTitle>Configuration Notes</AlertTitle>
+          <AlertTitle>Notes</AlertTitle>
           <AlertDescription className="space-y-1 text-ph-warning-text/90">
             {issues.map((issue) => (
               <p key={issue.id}>
@@ -45,31 +45,29 @@ export function StepFeaturesOps({
         </Alert>
       ) : null}
 
-      <div className="rounded-xl border border-border bg-muted/20 p-4">
-        <ToggleSettingRow
-          id="toggle-better-auth"
-          title="Better Auth"
-          description="TypeScript-first authentication with sessions, email/password, OAuth & protected routes"
-          checked={config.authEnabled}
-          onCheckedChange={(authEnabled) =>
-            onPatch({
-              authEnabled,
-              authProvider: authEnabled ? "better-auth" : "none",
-            })
-          }
-        />
-      </div>
+      <ToggleSettingRow
+        id="toggle-better-auth"
+        title="Better Auth"
+        description="TypeScript-first authentication with sessions, OAuth & protected routes"
+        checked={config.authEnabled}
+        onCheckedChange={(authEnabled) =>
+          onPatch({
+            authEnabled,
+            authProvider: authEnabled ? "better-auth" : "none",
+          })
+        }
+      />
 
-      <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
+      <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-3.5">
         <ToggleSettingRow
           id="toggle-payments-enabled"
           title="Payment Gateways"
-          description="Add Stripe or SSLCommerz SDKs, webhook verification, and .env keys"
+          description="Install Stripe or SSLCommerz SDKs and add payment rules to AGENTS.md"
           checked={config.paymentsEnabled}
           onCheckedChange={(paymentsEnabled) => onPatch({ paymentsEnabled })}
         />
         {config.paymentsEnabled ? (
-          <div className="pt-2">
+          <div className="pt-1">
             <MultiSelectGrid<PaymentProviderId>
               idPrefix="pay-prov"
               label="Providers"
@@ -87,31 +85,41 @@ export function StepFeaturesOps({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <ToggleSettingRow
-          id="extra-security"
-          title="API Security"
-          description="Helmet + Rate Limit (Express)"
-          checked={config.backendSecurity}
-          disabled={!isExpress}
-          onCheckedChange={(backendSecurity) => onPatch({ backendSecurity })}
-        />
-        <ToggleSettingRow
-          id="extra-pino"
-          title="Pino Logging"
-          description="Structured JSON logs (Express)"
-          checked={config.pinoLogging}
-          disabled={!isExpress}
-          onCheckedChange={(pinoLogging) => onPatch({ pinoLogging })}
-        />
+      {isExpress ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <ToggleSettingRow
+            id="extra-security"
+            title="API Security"
+            description="Helmet + Rate Limit"
+            checked={config.backendSecurity}
+            onCheckedChange={(backendSecurity) => onPatch({ backendSecurity })}
+          />
+          <ToggleSettingRow
+            id="extra-pino"
+            title="Pino Logging"
+            description="Structured JSON logs"
+            checked={config.pinoLogging}
+            onCheckedChange={(pinoLogging) => onPatch({ pinoLogging })}
+          />
+          <ToggleSettingRow
+            id="extra-sentry"
+            title="Sentry Monitoring"
+            description="Error & trace SDK"
+            checked={config.sentryMonitoring}
+            onCheckedChange={(sentryMonitoring) =>
+              onPatch({ sentryMonitoring })
+            }
+          />
+        </div>
+      ) : (
         <ToggleSettingRow
           id="extra-sentry"
           title="Sentry Monitoring"
-          description="Error & trace SDK"
+          description="Optional error & trace SDK"
           checked={config.sentryMonitoring}
           onCheckedChange={(sentryMonitoring) => onPatch({ sentryMonitoring })}
         />
-      </div>
+      )}
     </div>
   );
 }

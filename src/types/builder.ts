@@ -47,18 +47,6 @@ export type AuthProviderId = "none" | "better-auth";
 
 export type PaymentProviderId = "stripe" | "sslcommerz";
 
-export type ProjectDirectoryId =
-  | "components"
-  | "features"
-  | "hooks"
-  | "lib"
-  | "services"
-  | "types"
-  | "constants"
-  | "config"
-  | "styles"
-  | "public";
-
 export type DatabaseId = "none" | "mongodb-mongoose";
 
 export type StateToolId = "none" | "zustand" | "redux-toolkit";
@@ -82,10 +70,6 @@ export interface ShadcnConfig {
   baseColor: ShadcnBaseColorId;
   cssVariables: boolean;
   iconLibrary: ShadcnIconLibraryId;
-  componentsDir: string;
-  utilsDir: string;
-  globalCssPath: string;
-  importAlias: string;
   starterPrimitives: string[];
 }
 
@@ -122,7 +106,6 @@ export interface ProjectSetupConfig {
   authProvider: AuthProviderId;
   paymentsEnabled: boolean;
   paymentProviders: PaymentProviderId[];
-  directories: ProjectDirectoryId[];
   database: DatabaseId;
   stateManagement: StateToolId;
   dataFetching: DataFetchingId;

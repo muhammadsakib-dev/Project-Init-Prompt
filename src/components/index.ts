@@ -1,6 +1,5 @@
 export { AppShell } from "./AppShell";
 export { CodeBlock } from "./CodeBlock";
-export { CodePreview } from "./CodePreview";
 export { ErrorFallback } from "./ErrorFallback";
 export { Kbd } from "./Kbd";
 export { PageHeader } from "./PageHeader";

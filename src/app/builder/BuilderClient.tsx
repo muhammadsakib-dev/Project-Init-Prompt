@@ -98,12 +98,12 @@ export function BuilderClient() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Setup Builder"
-        title="Configure your project"
-        description="Pick your framework and stack once. Prompt Hub generates the manual terminal commands, config files, and AGENTS.md with clean code rules."
+        title="Configure your stack"
+        description="Select your preferences and get ready-to-run terminal commands plus a clean AGENTS.md file."
         actions={
           <Button
             variant="outline"
-            size="lg"
+            size="sm"
             onClick={handleReset}
             className="gap-1.5"
           >
@@ -165,23 +165,22 @@ export function BuilderClient() {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <section
             aria-labelledby="active-step-title"
-            className="overflow-hidden rounded-xl border border-border bg-card lg:col-span-8"
+            className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs lg:col-span-8"
           >
-            <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+            <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {currentStepMeta.order}/
-                    {String(WIZARD_STEPS.length).padStart(2, "0")}
+                  <span className="font-mono text-xs text-primary">
+                    {currentStepMeta.order}
                   </span>
                   <h2
                     id="active-step-title"
-                    className="text-[15px] font-semibold text-foreground"
+                    className="text-base font-semibold text-foreground"
                   >
                     {currentStepMeta.title}
                   </h2>
                 </div>
-                <p className="text-[13px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {currentStepMeta.description}
                 </p>
               </div>
@@ -195,11 +194,11 @@ export function BuilderClient() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
-                initial={{ opacity: 0, x: 12 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className="px-5 py-5"
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+                className="p-5 sm:p-6"
               >
                 {step === "foundation" ? (
                   <StepFoundation config={config} onPatch={handlePatch} />
@@ -221,7 +220,7 @@ export function BuilderClient() {
               </motion.div>
             </AnimatePresence>
 
-            <footer className="flex items-center justify-between gap-3 border-t border-border bg-elevated/40 px-5 py-3">
+            <footer className="flex items-center justify-between gap-3 border-t border-border bg-elevated/40 px-5 py-3.5 sm:px-6">
               <Button
                 variant="outline"
                 size="lg"

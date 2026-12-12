@@ -21,17 +21,17 @@ export function WizardStepper({
       : Math.round(((activeIdx + 1) / WIZARD_STEPS.length) * 100);
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">
           {activeStep === "summary"
-            ? "Configuration Complete · Ready to Export"
+            ? "Ready — Setup Commands & AGENTS.md"
             : `Step ${activeIdx + 1} of ${WIZARD_STEPS.length} · ${WIZARD_STEPS[activeIdx]?.title}`}
         </span>
-        <span className="font-mono">{progressPercent}%</span>
+        <span className="font-mono text-[11px]">{progressPercent}%</span>
       </div>
 
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+      <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full bg-primary transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
@@ -49,17 +49,17 @@ export function WizardStepper({
               type="button"
               onClick={() => onSelectStep(step.id)}
               className={cn(
-                "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors",
                 isCurrent
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
                   : isPassed
-                    ? "border-primary/30 bg-primary/8 text-foreground hover:bg-primary/15"
-                    : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                    ? "border-primary/25 bg-primary/8 text-foreground hover:bg-primary/14"
+                    : "border-transparent bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {isPassed && !isCurrent ? (
                 <CheckCircle2
-                  className="size-3 text-primary"
+                  className="size-3.5 text-primary"
                   aria-hidden="true"
                 />
               ) : (
@@ -76,14 +76,16 @@ export function WizardStepper({
           type="button"
           onClick={() => onSelectStep("summary")}
           className={cn(
-            "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
+            "ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors",
             activeStep === "summary"
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15",
+              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+              : "border-primary/35 bg-primary/10 text-primary hover:bg-primary/15",
           )}
         >
-          <Sparkles className="size-3" aria-hidden="true" />
-          <span>Summary{issueCount > 0 ? ` (${issueCount})` : ""}</span>
+          <Sparkles className="size-3.5" aria-hidden="true" />
+          <span>
+            Commands &amp; AGENTS.md{issueCount > 0 ? ` (${issueCount})` : ""}
+          </span>
         </button>
       </div>
     </div>

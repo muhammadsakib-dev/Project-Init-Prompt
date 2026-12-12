@@ -12,7 +12,6 @@ import type {
   NextRouterMode,
   PackageManagerId,
   PaymentProviderId,
-  ProjectDirectoryId,
   ShadcnBaseColorId,
   ShadcnBaseId,
   ShadcnIconLibraryId,
@@ -75,18 +74,6 @@ export const SET_AUTH = new Set<AuthProviderId>(["none", "better-auth"]);
 export const SET_PAYMENTS = new Set<PaymentProviderId>([
   "stripe",
   "sslcommerz",
-]);
-export const SET_DIRS = new Set<ProjectDirectoryId>([
-  "components",
-  "features",
-  "hooks",
-  "lib",
-  "services",
-  "types",
-  "constants",
-  "config",
-  "styles",
-  "public",
 ]);
 export const SET_DB = new Set<DatabaseId>(["none", "mongodb-mongoose"]);
 export const SET_STATE = new Set<StateToolId>([

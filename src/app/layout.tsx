@@ -19,11 +19,11 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("prompt-hu
 
 export const metadata: Metadata = {
   title: {
-    default: "Prompt Hub — Project Setup & AI Prompt Workbench",
+    default: "Prompt Hub — Commands & AGENTS.md Builder",
     template: "%s · Prompt Hub",
   },
   description:
-    "Configure a web stack once and generate setup scripts, configuration files, AGENTS.md rules, and AI agent prompts.",
+    "Configure your stack once and get clean manual setup commands and AGENTS.md clean-code rules.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

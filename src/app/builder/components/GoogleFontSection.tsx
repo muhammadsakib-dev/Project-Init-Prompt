@@ -35,7 +35,7 @@ export function GoogleFontSection({
         description={
           isApiOnly
             ? "Disabled in Next.js API-only mode"
-            : "Add a Google Font pair (primary sans + optional monospace) to your starter config and agent prompt"
+            : "Add a Google Font pair (primary sans + optional monospace) to your AGENTS.md typography rules"
         }
         checked={config.googleFont.enabled}
         disabled={isApiOnly}
